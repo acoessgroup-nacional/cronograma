@@ -2293,7 +2293,7 @@
         } else {
           chipsEl.innerHTML = state.adminPickedDates.map(function(d) {
             return '<span class="picked-chip">' + formatDateMesNome(d) +
-              ' <button type="button" onclick="removePickedDateChip('' + d + '')" title="Remover">&times;</button></span>';
+              ' <button type="button" onclick="removePickedDateChip(\'' + d + '\')" title="Remover">&times;</button></span>';
           }).join("");
         }
       }
