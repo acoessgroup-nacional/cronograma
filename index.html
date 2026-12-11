@@ -1,0 +1,2727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#06162B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Controle de Agenda e Materiais - SGroup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#06162B',
+              900: '#0B2545',
+              800: '#13315C',
+              700: '#1D437A',
+            },
+            gold: {
+              300: '#F3D06B',
+              400: '#E5BD48',
+              500: '#D4AF37',
+              600: '#B08D22',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-page: #F6F8FC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EEF2F8;
+      --text-main: #0B2545;
+      --text-muted: #4A607A;
+      --border-soft: rgba(11, 37, 69, 0.12);
+      --gold-accent: #B8901E;
+      --gold-bright: #D4AF37;
+    }
+
+    html.dark {
+      --bg-page: #06162B;
+      --bg-card: #0B2545;
+      --bg-subtle: #102F57;
+      --text-main: #F8FAFC;
+      --text-muted: #B8C7DC;
+      --border-soft: rgba(212, 175, 55, 0.22);
+      --gold-accent: #D4AF37;
+      --gold-bright: #F3D06B;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 2rem;
+      }
+    }
+
+    .safe-top {
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    @media screen and (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    button, a, label[data-artist-option], .touch-target {
+      touch-action: manipulation;
+      min-height: 42px;
+      cursor: pointer;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+
+    .text-muted-custom {
+      color: var(--text-muted);
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #D4AF37 0%, #F3D06B 50%, #B8901E 100%);
+      color: #06162B;
+    }
+
+    .gold-border-glow {
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 10px 25px -5px rgba(6, 22, 43, 0.25);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 175, 55, 0.65);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-gold-500 selection:text-navy-950">
+  <!-- Toast / Message Notification Banner -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none safe-top"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-gold-500/25 bg-navy-950/95 text-white backdrop-blur-md safe-top">
+    <div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+      <div class="flex h-16 sm:h-20 items-center justify-between gap-2 sm:gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl gold-gradient font-extrabold text-navy-950 shadow-lg">
+            SG
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="truncate text-sm sm:text-lg font-extrabold tracking-tight text-white">
+                Controle de Agenda e Materiais
+              </span>
+              <span class="hidden md:inline-flex items-center rounded-full border border-gold-500/40 bg-gold-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-gold-300">
+                SGroup
+              </span>
+            </div>
+            <p class="truncate text-[11px] sm:text-xs text-slate-300">
+              Calendário • Musãozinho &amp; Feitosa Brandão • Materiais
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span id="os-device-badge" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-gold-500/30 bg-navy-900 px-2.5 py-1 text-[11px] font-medium text-slate-200">
+            Responsivo
+          </span>
+
+          <span id="sync-status-badge" class="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-gold-500/30 bg-navy-900 px-3 py-1.5 text-xs font-medium text-gold-300">
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            Modo Local Ativo
+          </span>
+
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            aria-label="Alternar tema claro ou escuro"
+            class="flex h-11 w-11 items-center justify-center rounded-xl border border-gold-500/35 bg-navy-900 text-gold-300 hover:bg-navy-800 hover:border-gold-400 active:scale-95 transition"
+          >
+            <span id="theme-icon" class="text-lg">☀️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop & Tablet Top Navigation Tabs -->
+      <nav class="hidden md:flex gap-2 overflow-x-auto pb-2.5 pt-0.5 no-scrollbar" aria-label="Navegação principal">
+        <button
+          type="button"
+          data-tab="calendario"
+          class="nav-tab flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition"
+        >
+          <span>Calendário &amp; Acompanhamento</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="solicitacao"
+          class="nav-tab flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition"
+        >
+          <span>Nova Solicitação</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="admin"
+          class="nav-tab flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition"
+        >
+          <span>Painel Admin (Senha)</span>
+          <span id="admin-lock-pill" class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-gold-500/20 text-gold-300 border border-gold-500/30">
+            Bloqueado
+          </span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Mobile Bottom App Bar (iOS & Android Style) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-gold-500/30 bg-navy-950/95 text-white backdrop-blur-lg safe-bottom" aria-label="Menu inferior mobile">
+    <div class="grid grid-cols-3 gap-1 px-2 py-1.5">
+      <button
+        type="button"
+        data-tab="calendario"
+        class="nav-tab mobile-nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 px-1 text-[11px] font-semibold transition active:scale-95"
+      >
+        <span class="text-xs leading-none mb-1 font-extrabold">CAL</span>
+        <span>Calendário</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="solicitacao"
+        class="nav-tab mobile-nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 px-1 text-[11px] font-semibold transition active:scale-95"
+      >
+        <span class="text-xs leading-none mb-1 font-extrabold">+</span>
+        <span>Solicitar</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="admin"
+        class="nav-tab mobile-nav-tab relative flex flex-col items-center justify-center rounded-xl py-1.5 px-1 text-[11px] font-semibold transition active:scale-95"
+      >
+        <span class="text-xs leading-none mb-1 font-extrabold">ADM</span>
+        <span>Admin</span>
+        <span id="mobile-admin-dot" class="absolute top-1.5 right-6 h-2 w-2 rounded-full bg-gold-400"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6">
+    <!-- Top KPIs Summary Strip -->
+    <section id="kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-muted-custom">Ações no Mês</p>
+          <p id="kpi-total-month" class="text-xl sm:text-2xl font-extrabold mt-0.5">0</p>
+        </div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-500/15 text-xs font-extrabold text-gold-600 dark:text-gold-400">MES</div>
+      </div>
+
+      <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-muted-custom">Musãozinho</p>
+          <p id="kpi-musaozinho" class="text-xl sm:text-2xl font-extrabold mt-0.5">0</p>
+        </div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-xs font-extrabold text-amber-600 dark:text-amber-300">MUS</div>
+      </div>
+
+      <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-muted-custom">Feitosa Brandão</p>
+          <p id="kpi-feitosa" class="text-xl sm:text-2xl font-extrabold mt-0.5">0</p>
+        </div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/15 text-xs font-extrabold text-purple-600 dark:text-purple-300">FB</div>
+      </div>
+
+      <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-muted-custom">Materiais Alocados</p>
+          <p id="kpi-materials" class="text-xl sm:text-2xl font-extrabold mt-0.5">0 un</p>
+        </div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-xs font-extrabold text-emerald-600 dark:text-emerald-300">MAT</div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: CALENDÁRIO & ACOMPANHAMENTO                                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-calendario" class="tab-panel space-y-6">
+      <!-- Filter & Month Navigation Bar -->
+      <div class="surface-card rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <!-- Month Selector -->
+          <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2 sm:gap-3">
+            <button
+              type="button"
+              id="prev-month-btn"
+              class="flex h-10 w-10 items-center justify-center rounded-xl border border-gold-500/35 surface-subtle font-bold hover:border-gold-400 transition"
+              title="Mês anterior"
+            >
+              ‹
+            </button>
+            <div class="min-w-[185px] sm:min-w-[230px] text-center">
+              <div class="flex items-center justify-center gap-1.5">
+                <select
+                  id="calendar-month-select"
+                  aria-label="Selecionar mês"
+                  class="rounded-lg border border-gold-500/30 surface-subtle px-2 py-1 text-sm sm:text-base font-extrabold capitalize focus:outline-none focus:ring-2 focus:ring-gold-500"
+                >
+                  <option value="0">Janeiro</option>
+                  <option value="1">Fevereiro</option>
+                  <option value="2">Março</option>
+                  <option value="3">Abril</option>
+                  <option value="4">Maio</option>
+                  <option value="5">Junho</option>
+                  <option value="6">Julho</option>
+                  <option value="7">Agosto</option>
+                  <option value="8">Setembro</option>
+                  <option value="9">Outubro</option>
+                  <option value="10">Novembro</option>
+                  <option value="11">Dezembro</option>
+                </select>
+                <select
+                  id="calendar-year-select"
+                  aria-label="Selecionar ano"
+                  class="rounded-lg border border-gold-500/30 surface-subtle px-2 py-1 text-sm sm:text-base font-extrabold focus:outline-none focus:ring-2 focus:ring-gold-500"
+                ></select>
+              </div>
+              <h2 id="calendar-month-title" class="text-xs sm:text-sm font-bold text-gold-600 dark:text-gold-400 capitalize mt-1"></h2>
+            </div>
+            <button
+              type="button"
+              id="next-month-btn"
+              class="flex h-10 w-10 items-center justify-center rounded-xl border border-gold-500/35 surface-subtle font-bold hover:border-gold-400 transition"
+              title="Próximo mês"
+            >
+              ›
+            </button>
+            <button
+              type="button"
+              id="today-month-btn"
+              class="rounded-xl border border-gold-500/40 bg-gold-500/15 px-3 py-2 text-xs font-bold text-gold-600 dark:text-gold-300 hover:bg-gold-500/25 transition"
+            >
+              Hoje
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:w-[460px]">
+            <div>
+              <label for="filter-artist" class="sr-only">Filtrar por artista</label>
+              <select
+                id="filter-artist"
+                class="w-full rounded-xl border border-gold-500/30 surface-subtle px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
+              >
+                <option value="ALL">Todos os Artistas / Ações</option>
+                <option value="Musãozinho">Musãozinho</option>
+                <option value="Feitosa Brandão">Feitosa Brandão</option>
+                <option value="Sem Artista">Sem Artista (Só Materiais)</option>
+              </select>
+            </div>
+
+            <div class="relative">
+              <label for="filter-search" class="sr-only">Buscar endereço ou solicitante</label>
+              <input
+                type="text"
+                id="filter-search"
+                placeholder="Buscar local, endereço ou nome..."
+                class="w-full rounded-xl border border-gold-500/30 surface-subtle px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="mt-4 pt-4 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted-custom">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            Data Liberada / Disponível
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+            Musãozinho Agendado
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-purple-500"></span>
+            Feitosa Brandão Agendado
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>
+            Vagas Esgotadas
+          </span>
+        </div>
+      </div>
+
+      <!-- Calendar Grid + Selected Day Details -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+        <!-- Monthly Calendar -->
+        <div id="calendar-touch-surface" class="lg:col-span-7 xl:col-span-8 surface-card rounded-2xl p-3 sm:p-5 select-none">
+          <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-black/10 dark:border-white/10">
+            <div class="flex items-center gap-2">
+              <span class="rounded-lg gold-gradient px-2.5 py-1 text-xs sm:text-sm font-extrabold uppercase tracking-wide text-navy-950" id="calendar-grid-month-badge"></span>
+              <span class="rounded-lg border border-gold-500/40 bg-gold-500/15 px-2.5 py-1 text-xs sm:text-sm font-extrabold text-gold-600 dark:text-gold-300" id="calendar-grid-year-badge"></span>
+            </div>
+            <span class="text-[11px] text-muted-custom md:hidden">Deslize o mês</span>
+            <span class="hidden md:inline text-xs text-muted-custom">Toque em um dia para ver detalhes</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-custom">
+            <div>Dom</div>
+            <div>Seg</div>
+            <div>Ter</div>
+            <div>Qua</div>
+            <div>Qui</div>
+            <div>Sex</div>
+            <div>Sáb</div>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+        </div>
+
+        <!-- Selected Day Inspector -->
+        <aside class="lg:col-span-5 xl:col-span-4 surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-black/10 dark:border-white/10">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">
+                  Disponibilidade do Dia
+                </span>
+                <h3 id="selected-day-title" class="text-base sm:text-lg font-extrabold mt-0.5">Selecione uma data</h3>
+              </div>
+              <button
+                type="button"
+                id="quick-book-day-btn"
+                class="rounded-xl gold-gradient px-3.5 py-2 text-xs font-bold shadow hover:brightness-105 transition shrink-0"
+              >
+                + Solicitar
+              </button>
+            </div>
+
+            <!-- Artist Availability Status Pills for Selected Day -->
+            <div id="day-artist-availability" class="mt-4 space-y-2.5"></div>
+
+            <!-- Day Bookings / Blocks List -->
+            <div class="mt-5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-muted-custom mb-2.5">
+                Registros neste Dia
+              </h4>
+              <div id="day-events-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Complete Filtered Schedule Feed Table/Cards -->
+      <div class="surface-card rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-lg font-extrabold">Cronograma &amp; Requisições de Materiais</h3>
+            <p class="text-xs text-muted-custom">Acompanhamento geral de datas, horários, endereços, artistas e quantidades</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <span id="schedule-count-badge" class="rounded-full border border-gold-500/35 bg-gold-500/15 px-3 py-1.5 text-xs font-bold text-gold-600 dark:text-gold-300">
+              0 registros
+            </span>
+            <button
+              type="button"
+              id="export-schedule-btn"
+              class="inline-flex items-center gap-1.5 rounded-xl gold-gradient px-3.5 py-1.5 text-xs font-extrabold text-navy-950 shadow hover:brightness-105 active:scale-95 transition"
+            >
+              <span>Exportar Planilha</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="schedule-feed-container" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: NOVA SOLICITAÇÃO                                               -->
+    <!-- ===================================================================== -->
+    <section id="tab-solicitacao" class="tab-panel hidden space-y-6">
+      <form id="booking-form" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Date, Time, Location, Artist -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="surface-card rounded-2xl p-4 sm:p-6 space-y-5">
+            <div class="border-b border-black/10 dark:border-white/10 pb-3">
+              <h2 class="text-lg sm:text-xl font-extrabold">Dados da Solicitação</h2>
+              <p class="text-xs sm:text-sm text-muted-custom">
+                Preencha data, hora, endereço e escolha o artista nas datas liberadas pelo administrador. As vagas vão se esgotando automaticamente conforme são preenchidas.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="req-date" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                  Data *
+                </label>
+                <input
+                  type="date"
+                  id="req-date"
+                  required
+                  class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
+                />
+              </div>
+
+              <div>
+                <label for="req-time" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                  Hora *
+                </label>
+                <input
+                  type="time"
+                  id="req-time"
+                  required
+                  class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="req-address" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                Endereço / Local da Ação *
+              </label>
+              <input
+                type="text"
+                id="req-address"
+                required
+                placeholder="Ex.: Av. Godofredo Maciel, 2900 - Maraponga, Fortaleza - CE"
+                class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
+              />
+            </div>
+
+            <div>
+              <label for="req-requester" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                Solicitante / Responsável *
+              </label>
+              <input
+                type="text"
+                id="req-requester"
+                required
+                placeholder="Nome de quem está solicitando"
+                class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
+              />
+            </div>
+
+            <!-- Artist Selection with Automatic Lock -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+                <label class="block text-xs font-bold uppercase tracking-wider">
+                  Artista *
+                </label>
+                <span id="date-check-badge" class="text-[11px] font-semibold text-gold-600 dark:text-gold-400">
+                  Selecione uma data para verificar disponibilidade
+                </span>
+              </div>
+
+              <div id="artist-cards-container" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Artist option: Musãozinho -->
+                <label
+                  data-artist-option="Musãozinho"
+                  class="artist-card relative flex flex-col justify-between rounded-2xl border-2 border-black/10 dark:border-white/10 surface-subtle p-4 transition select-none"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <input type="radio" name="artist" value="Musãozinho" class="sr-only artist-radio" />
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-gold-600 dark:text-gold-400">ARTISTA</span>
+                    <span class="artist-status-pill rounded-full px-2 py-0.5 text-[10px] font-bold">
+                      Verificando...
+                    </span>
+                  </div>
+                  <div class="mt-3">
+                    <p class="font-extrabold text-sm">Musãozinho</p>
+                    <p class="artist-status-subtext text-[11px] text-muted-custom mt-0.5">Aguardando data</p>
+                  </div>
+                </label>
+
+                <!-- Artist option: Feitosa Brandão -->
+                <label
+                  data-artist-option="Feitosa Brandão"
+                  class="artist-card relative flex flex-col justify-between rounded-2xl border-2 border-black/10 dark:border-white/10 surface-subtle p-4 transition select-none"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <input type="radio" name="artist" value="Feitosa Brandão" class="sr-only artist-radio" />
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-gold-600 dark:text-gold-400">ARTISTA</span>
+                    <span class="artist-status-pill rounded-full px-2 py-0.5 text-[10px] font-bold">
+                      Verificando...
+                    </span>
+                  </div>
+                  <div class="mt-3">
+                    <p class="font-extrabold text-sm">Feitosa Brandão</p>
+                    <p class="artist-status-subtext text-[11px] text-muted-custom mt-0.5">Aguardando data</p>
+                  </div>
+                </label>
+
+                <!-- Artist option: Sem Artista -->
+                <label
+                  data-artist-option="Sem Artista"
+                  class="artist-card relative flex flex-col justify-between rounded-2xl border-2 border-black/10 dark:border-white/10 surface-subtle p-4 transition select-none"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <input type="radio" name="artist" value="Sem Artista" class="sr-only artist-radio" />
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-muted-custom">ESTRUTURA</span>
+                    <span class="artist-status-pill rounded-full px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+                      Disponível
+                    </span>
+                  </div>
+                  <div class="mt-3">
+                    <p class="font-extrabold text-sm">Sem Artista</p>
+                    <p class="artist-status-subtext text-[11px] text-muted-custom mt-0.5">Apenas estrutura/materiais</p>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Conflict Alert Box -->
+              <div id="artist-conflict-alert" class="hidden mt-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-xs sm:text-sm text-rose-700 dark:text-rose-200">
+                <p class="font-bold">Artista indisponível nesta data!</p>
+                <p id="artist-conflict-reason" class="mt-0.5"></p>
+              </div>
+            </div>
+
+            <div>
+              <label for="req-notes" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                Observações Adicionais
+              </label>
+              <textarea
+                id="req-notes"
+                rows="2"
+                placeholder="Detalhes de montagem, rota, ponto de referência ou horário de chegada..."
+                class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Equipment Selection Cards with Quantities -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="surface-card rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="border-b border-black/10 dark:border-white/10 pb-3">
+              <h2 class="text-lg sm:text-xl font-extrabold">Materiais e Quantidades</h2>
+              <p class="text-xs sm:text-sm text-muted-custom">
+                Marque os itens necessários e informe a quantidade de cada material.
+              </p>
+            </div>
+
+            <div id="equipment-inputs-list" class="space-y-3"></div>
+
+            <!-- Summary & Submit -->
+            <div class="pt-4 border-t border-black/10 dark:border-white/10 space-y-3">
+              <div class="flex items-center justify-between text-xs font-semibold text-muted-custom">
+                <span>Total de unidades solicitadas:</span>
+                <span id="form-total-units" class="text-sm font-extrabold text-gold-600 dark:text-gold-400">0 un</span>
+              </div>
+
+              <button
+                type="submit"
+                id="submit-booking-btn"
+                class="w-full rounded-xl gold-gradient py-3.5 px-4 text-sm font-extrabold shadow-lg hover:brightness-105 active:scale-[0.99] transition"
+              >
+                Confirmar e Enviar Solicitação
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: ADMIN (SENHA)                                                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-admin" class="tab-panel hidden space-y-6">
+      <!-- Login Gate -->
+      <div id="admin-login-box" class="max-w-md mx-auto surface-card rounded-2xl p-6 sm:p-8 gold-border-glow space-y-5">
+        <div class="text-center space-y-2">
+          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl gold-gradient text-sm font-extrabold text-navy-950 shadow-md">
+            ADM
+          </div>
+          <h2 class="text-xl font-extrabold">Acesso Restrito — Painel Admin</h2>
+          <p class="text-xs sm:text-sm text-muted-custom">
+            Digite a senha de administrador para cadastrar datas disponíveis dos artistas, alterar solicitações do calendário, ajustar estoque ou sincronizar a planilha.
+          </p>
+        </div>
+
+        <form id="admin-login-form" class="space-y-4">
+          <div>
+            <label for="admin-password-input" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+              Senha de Administrador
+            </label>
+            <input
+              type="password"
+              id="admin-password-input"
+              required
+              placeholder="Digite a senha"
+              class="w-full rounded-xl border border-gold-500/40 surface-subtle px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-xl gold-gradient py-3 px-4 text-sm font-extrabold shadow hover:brightness-105 transition"
+          >
+            Entrar no Painel Admin
+          </button>
+        </form>
+
+        <div class="rounded-xl surface-subtle p-3 text-center text-xs text-muted-custom">
+          Senha padrão inicial: <strong class="text-gold-600 dark:text-gold-400">sgroup2026</strong>
+        </div>
+      </div>
+
+      <!-- Unlocked Admin Workspace -->
+      <div id="admin-workspace" class="hidden space-y-6">
+        <!-- Admin Top Bar -->
+        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">
+              Sessão Administrativa Ativa
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold">Gestão de Artistas, Agenda e Materiais</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="open-apps-script-modal-btn"
+              class="rounded-xl border border-gold-500/45 bg-gold-500/15 px-3.5 py-2 text-xs font-bold text-gold-600 dark:text-gold-300 hover:bg-gold-500/25 transition"
+            >
+              Script Google Sheets
+            </button>
+            <button
+              type="button"
+              id="lock-admin-btn"
+              class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-600 dark:text-rose-300 hover:bg-rose-500/20 transition"
+            >
+              Sair / Bloquear
+            </button>
+          </div>
+        </div>
+
+        <!-- Available Artist Dates + Stock & Settings Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Available Artist Dates Form & List -->
+          <div class="lg:col-span-6 surface-card rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="border-b border-black/10 dark:border-white/10 pb-3">
+              <h3 class="text-lg font-extrabold">Cadastrar Datas Disponíveis dos Artistas</h3>
+              <p class="text-xs text-muted-custom">
+                Libere as datas e a quantidade de vagas para cada artista. Conforme as solicitações forem preenchidas, as vagas vão se esgotando automaticamente no painel principal.
+              </p>
+            </div>
+
+            <form id="block-artist-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                  <label for="block-artist-select" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                    Artista *
+                  </label>
+                  <select
+                    id="block-artist-select"
+                    required
+                    class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  >
+                    <option value="Musãozinho">Musãozinho</option>
+                    <option value="Feitosa Brandão">Feitosa Brandão</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="block-date-input" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                    Data Disponível *
+                  </label>
+                  <input
+                    type="date"
+                    id="block-date-input"
+                    required
+                    class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  />
+                </div>
+
+                <div>
+                  <label for="block-slots-input" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                    Qtd. Vagas *
+                  </label>
+                  <input
+                    type="number"
+                    id="block-slots-input"
+                    min="1"
+                    max="20"
+                    value="1"
+                    required
+                    class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3.5 py-2.5 text-sm font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="block-reason-input" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                  Turno / Observação da Agenda
+                </label>
+                <input
+                  type="text"
+                  id="block-reason-input"
+                  placeholder="Ex.: Período integral, Turno manhã/tarde, Evento externo..."
+                  class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="w-full rounded-xl gold-gradient py-2.5 px-4 text-sm font-extrabold shadow hover:brightness-105 transition"
+              >
+                Liberar Data Disponível do Artista
+              </button>
+            </form>
+
+            <!-- Available Dates List -->
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-muted-custom mb-2.5">
+                Agenda de Datas Liberadas (Saldo de Vagas)
+              </h4>
+              <div id="blocked-dates-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Stock Limits & Google Sheets Sync -->
+          <div class="lg:col-span-6 space-y-6">
+            <!-- Stock Limits -->
+            <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="border-b border-black/10 dark:border-white/10 pb-3">
+                <h3 class="text-lg font-extrabold">Estoque Disponível de Materiais</h3>
+                <p class="text-xs text-muted-custom">
+                  Configure a quantidade máxima disponível de cada material da SGroup.
+                </p>
+              </div>
+
+              <div id="stock-config-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+              <button
+                type="button"
+                id="save-stock-btn"
+                class="w-full rounded-xl border border-gold-500/50 bg-gold-500/15 py-2.5 px-4 text-xs sm:text-sm font-bold text-gold-600 dark:text-gold-300 hover:bg-gold-500/25 transition"
+              >
+                Salvar Limites de Estoque
+              </button>
+            </div>
+
+            <!-- Google Sheets Webhook & Password -->
+            <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="border-b border-black/10 dark:border-white/10 pb-3">
+                <h3 class="text-lg font-extrabold">Integração Google Sheets &amp; Senha</h3>
+                <p class="text-xs text-muted-custom">
+                  Conecte a URL do seu Apps Script para sincronizar com a planilha "Controle de Agenda e Materiais - SGroup".
+                </p>
+              </div>
+
+              <div>
+                <label for="webhook-url-input" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                  URL do Web App (Google Apps Script)
+                </label>
+                <div class="flex gap-2">
+                  <input
+                    type="url"
+                    id="webhook-url-input"
+                    placeholder="https://script.google.com/macros/s/.../exec"
+                    class="flex-1 rounded-xl border border-gold-500/35 surface-subtle px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  />
+                  <button
+                    type="button"
+                    id="sync-now-btn"
+                    class="rounded-xl border border-gold-500/45 bg-gold-500/15 px-3 py-2 text-xs font-bold text-gold-600 dark:text-gold-300 hover:bg-gold-500/25 transition shrink-0"
+                  >
+                    Sincronizar
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-black/10 dark:border-white/10">
+                <div>
+                  <label for="new-admin-password" class="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                    Nova Senha Admin
+                  </label>
+                  <input
+                    type="password"
+                    id="new-admin-password"
+                    placeholder="Mínimo 4 caracteres"
+                    class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
+                  />
+                </div>
+                <div class="flex items-end">
+                  <button
+                    type="button"
+                    id="change-password-btn"
+                    class="w-full rounded-xl border border-gold-500/40 surface-subtle py-2 px-3 text-xs sm:text-sm font-bold hover:border-gold-400 transition"
+                  >
+                    Atualizar Senha
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit / Manage All Schedules from First Calendar Panel -->
+        <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-black/10 dark:border-white/10 pb-3">
+            <div>
+              <h3 class="text-lg font-extrabold">Gerenciar e Alterar Solicitações do Calendário</h3>
+              <p class="text-xs text-muted-custom">
+                Edite data, hora, endereço, artista, status ou quantidades de materiais de qualquer agendamento.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="reset-demo-data-btn"
+              class="self-start sm:self-auto rounded-xl border border-black/15 dark:border-white/15 surface-subtle px-3 py-1.5 text-xs font-semibold text-muted-custom hover:text-main transition"
+            >
+              Restaurar Dados Exemplo
+            </button>
+          </div>
+
+          <div id="admin-bookings-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Booking Modal -->
+  <div id="edit-booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4">
+    <div class="surface-card w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl p-5 sm:p-6 gold-border-glow space-y-4">
+      <div class="flex items-center justify-between border-b border-black/10 dark:border-white/10 pb-3">
+        <h3 class="text-lg font-extrabold">Editar Solicitação / Agendamento</h3>
+        <button
+          type="button"
+          id="close-edit-modal-btn"
+          class="flex h-9 w-9 items-center justify-center rounded-xl surface-subtle font-bold hover:border-gold-400 transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="edit-booking-form" class="space-y-4">
+        <input type="hidden" id="edit-booking-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label for="edit-date" class="block text-xs font-bold uppercase tracking-wider mb-1">Data</label>
+            <input type="date" id="edit-date" required class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="edit-time" class="block text-xs font-bold uppercase tracking-wider mb-1">Hora</label>
+            <input type="time" id="edit-time" required class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="edit-status" class="block text-xs font-bold uppercase tracking-wider mb-1">Status</label>
+            <select id="edit-status" class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3 py-2 text-sm font-medium">
+              <option value="Confirmado">Confirmado</option>
+              <option value="Pendente">Pendente</option>
+              <option value="Cancelado">Cancelado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="edit-artist" class="block text-xs font-bold uppercase tracking-wider mb-1">Artista</label>
+            <select id="edit-artist" class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3 py-2 text-sm font-medium">
+              <option value="Musãozinho">Musãozinho</option>
+              <option value="Feitosa Brandão">Feitosa Brandão</option>
+              <option value="Sem Artista">Sem Artista</option>
+            </select>
+          </div>
+          <div>
+            <label for="edit-requester" class="block text-xs font-bold uppercase tracking-wider mb-1">Solicitante</label>
+            <input type="text" id="edit-requester" required class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label for="edit-address" class="block text-xs font-bold uppercase tracking-wider mb-1">Endereço / Local</label>
+          <input type="text" id="edit-address" required class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3 py-2 text-sm" />
+        </div>
+
+        <div>
+          <span class="block text-xs font-bold uppercase tracking-wider mb-2">Quantidades de Materiais</span>
+          <div id="edit-equipment-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div>
+          <label for="edit-notes" class="block text-xs font-bold uppercase tracking-wider mb-1">Observações</label>
+          <input type="text" id="edit-notes" class="w-full rounded-xl border border-gold-500/35 surface-subtle px-3 py-2 text-sm" />
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            id="cancel-edit-modal-btn"
+            class="rounded-xl border border-black/15 dark:border-white/15 surface-subtle px-4 py-2 text-xs sm:text-sm font-bold"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="rounded-xl gold-gradient px-5 py-2 text-xs sm:text-sm font-extrabold shadow"
+          >
+            Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Google Apps Script Modal -->
+  <div id="apps-script-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4">
+    <div class="surface-card w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl p-5 sm:p-6 gold-border-glow space-y-4">
+      <div class="flex items-center justify-between border-b border-black/10 dark:border-white/10 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold">Código Google Apps Script (doGet / doPost)</h3>
+          <p class="text-xs text-muted-custom">
+            Cole este código em <strong>Extensões &gt; Apps Script</strong> na sua planilha <em>Controle de Agenda e Materiais - SGroup</em> e implante como Web App.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="close-script-modal-btn"
+          class="flex h-9 w-9 items-center justify-center rounded-xl surface-subtle font-bold hover:border-gold-400 transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="relative">
+        <button
+          type="button"
+          id="copy-script-btn"
+          class="mb-2 rounded-xl gold-gradient px-3.5 py-1.5 text-xs font-extrabold shadow"
+        >
+          Copiar Código Apps Script
+        </button>
+        <pre id="apps-script-code" class="rounded-xl bg-navy-950 text-gold-300 p-4 text-xs overflow-x-auto leading-relaxed border border-gold-500/25"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =======================================================================
+    // CONFIGURAÇÃO DE MATERIAIS, ESTADO GLOBAL E PERSISTÊNCIA
+    // =======================================================================
+    const STORAGE_KEY = 'sgroup_agenda_materiais_v5';
+    const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwS49w5ER8_C5Ok6q4Y-Y7IeR3-GbMIUGzNPfiR0UJoFrGnPl3lHlgBi_6325x6p6RJ/exec';
+
+    const EQUIPMENT_CATALOG = [
+      { key: 'van', label: 'Van', defaultStock: 3 },
+      { key: 'tendaAzulPequena', label: 'Tenda azul pequena', defaultStock: 6 },
+      { key: 'tendaGrande', label: 'Tenda grande', defaultStock: 4 },
+      { key: 'extensao', label: 'Extensão', defaultStock: 10 },
+      { key: 'stand', label: 'Stand', defaultStock: 4 },
+      { key: 'mesa', label: 'Mesa', defaultStock: 10 },
+      { key: 'windBanner', label: 'Wind Banner', defaultStock: 12 }
+    ];
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function toISODate(dateObj) {
+      return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+    }
+
+    function formatDateBR(isoStr) {
+      if (!isoStr || !isoStr.includes('-')) return isoStr || '';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text == null ? '' : String(text);
+      return div.innerHTML;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const borderClass =
+        type === 'error'
+          ? 'border-rose-500/60 bg-navy-950 text-rose-200'
+          : type === 'info'
+          ? 'border-gold-400/60 bg-navy-950 text-gold-300'
+          : 'border-emerald-400/60 bg-navy-950 text-emerald-200';
+      const badge = type === 'error' ? 'ERRO' : type === 'info' ? 'INFO' : 'OK';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 rounded-xl border ${borderClass} px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300`;
+      toast.innerHTML = `<span class="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-extrabold">${badge}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // =======================================================================
+    // DETECÇÃO DE SISTEMA OPERACIONAL & TEMA CLARO/ESCURO
+    // =======================================================================
+    function detectPlatformEnvironment() {
+      const badge = document.getElementById('os-device-badge');
+      if (!badge) return;
+      const ua = navigator.userAgent || '';
+      const isIPad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isIPhone = /iPhone|iPod/.test(ua);
+      const isAndroid = /Android/.test(ua);
+      const isTabletWidth = window.innerWidth >= 768 && window.innerWidth <= 1024;
+
+      if (isIPad || (isAndroid && isTabletWidth)) {
+        badge.textContent = isIPad ? 'iPadOS Tablet' : 'Android Tablet';
+      } else if (isIPhone) {
+        badge.textContent = 'iOS Mobile';
+      } else if (isAndroid) {
+        badge.textContent = 'Android Mobile';
+      } else {
+        badge.textContent = 'Desktop / Web';
+      }
+    }
+
+    function applyTheme(isDark) {
+      const htmlEl = document.documentElement;
+      const iconEl = document.getElementById('theme-icon');
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        if (iconEl) iconEl.textContent = '☀️';
+        if (metaTheme) metaTheme.setAttribute('content', '#06162B');
+      } else {
+        htmlEl.classList.remove('dark');
+        if (iconEl) iconEl.textContent = '🌙';
+        if (metaTheme) metaTheme.setAttribute('content', '#F6F8FC');
+      }
+      localStorage.setItem('sgroup_theme', isDark ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('sgroup_theme');
+      if (saved === 'light') {
+        applyTheme(false);
+      } else if (saved === 'dark') {
+        applyTheme(true);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark !== false);
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(!isDark);
+    }
+
+    // =======================================================================
+    // NAVEGAÇÃO ENTRE ABAS (DESKTOP E BARRA INFERIOR MOBILE)
+    // =======================================================================
+    function switchTab(tabName) {
+      activeTab = tabName;
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.add('hidden');
+      });
+
+      const targetPanel = document.getElementById(`tab-${tabName}`);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-tab') === tabName;
+        const isMobileBtn = btn.classList.contains('mobile-nav-tab');
+
+        if (isMobileBtn) {
+          btn.className = isMatch
+            ? 'nav-tab mobile-nav-tab relative flex flex-col items-center justify-center rounded-xl py-1.5 px-1 text-[11px] font-extrabold gold-gradient text-navy-950 shadow transition active:scale-95'
+            : 'nav-tab mobile-nav-tab relative flex flex-col items-center justify-center rounded-xl py-1.5 px-1 text-[11px] font-semibold text-slate-300 hover:text-white transition active:scale-95';
+        } else {
+          btn.className = isMatch
+            ? 'nav-tab flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold whitespace-nowrap gold-gradient text-navy-950 shadow transition'
+            : 'nav-tab flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap bg-navy-900/90 text-slate-200 border border-gold-500/20 hover:border-gold-400/50 transition';
+        }
+      });
+
+      if (tabName === 'calendario') {
+        renderAllCalendarViews();
+      } else if (tabName === 'solicitacao') {
+        const reqDate = document.getElementById('req-date');
+        if (reqDate && !reqDate.value) {
+          reqDate.value = selectedDateISO;
+        }
+        updateArtistAvailabilityUI();
+      } else if (tabName === 'admin') {
+        renderAdminWorkspace();
+      }
+    }
+
+    function buildSeedData() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const d1 = toISODate(new Date(y, m, Math.min(28, now.getDate() + 2)));
+      const d2 = toISODate(new Date(y, m, Math.min(28, now.getDate() + 5)));
+      const d3 = toISODate(new Date(y, m, Math.min(28, now.getDate() + 8)));
+      const d4 = toISODate(new Date(y, m, Math.min(28, now.getDate() + 10)));
+
+      return {
+        adminPassword: 'sgroup2026',
+        webhookUrl: DEFAULT_WEBHOOK_URL,
+        stock: {
+          van: 3,
+          tendaAzulPequena: 6,
+          tendaGrande: 4,
+          extensao: 10,
+          stand: 4,
+          mesa: 10,
+          windBanner: 12
+        },
+        availableDates: [
+          {
+            id: 'avl-1',
+            artist: 'Musãozinho',
+            date: d1,
+            slots: 1,
+            reason: 'Agenda liberada pelo gestor'
+          },
+          {
+            id: 'avl-2',
+            artist: 'Musãozinho',
+            date: d3,
+            slots: 2,
+            reason: 'Manhã e Tarde disponíveis'
+          },
+          {
+            id: 'avl-3',
+            artist: 'Feitosa Brandão',
+            date: d2,
+            slots: 1,
+            reason: 'Agenda liberada pelo gestor'
+          },
+          {
+            id: 'avl-4',
+            artist: 'Feitosa Brandão',
+            date: d4,
+            slots: 1,
+            reason: 'Período integral disponível'
+          }
+        ],
+        bookings: [
+          {
+            id: 'SGP-1001',
+            date: d1,
+            time: '09:00',
+            address: 'North Shopping Jóquei - Av. Lineu Machado, 419',
+            artist: 'Musãozinho',
+            requester: 'Equipe Comercial',
+            status: 'Confirmado',
+            notes: 'Montagem às 08h na entrada principal',
+            materials: {
+              van: 1,
+              tendaAzulPequena: 2,
+              tendaGrande: 0,
+              extensao: 2,
+              stand: 1,
+              mesa: 2,
+              windBanner: 4
+            }
+          },
+          {
+            id: 'SGP-1002',
+            date: d2,
+            time: '14:30',
+            address: 'Sede Fortaleza - Montese',
+            artist: 'Feitosa Brandão',
+            requester: 'Marketing SGroup',
+            status: 'Confirmado',
+            notes: 'Ação promocional da tarde',
+            materials: {
+              van: 1,
+              tendaAzulPequena: 0,
+              tendaGrande: 1,
+              extensao: 3,
+              stand: 1,
+              mesa: 3,
+              windBanner: 4
+            }
+          }
+        ]
+      };
+    }
+
+    let appState = loadState();
+    let activeTab = 'calendario';
+    let isAdminUnlocked = false;
+    let viewDate = new Date();
+    let selectedDateISO = toISODate(new Date());
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const seed = buildSeedData();
+        if (!raw) return seed;
+        const parsed = JSON.parse(raw);
+        return {
+          adminPassword: parsed.adminPassword || seed.adminPassword,
+          webhookUrl: parsed.webhookUrl || DEFAULT_WEBHOOK_URL,
+          stock: { ...seed.stock, ...(parsed.stock || {}) },
+          availableDates: Array.isArray(parsed.availableDates) ? parsed.availableDates : seed.availableDates,
+          bookings: Array.isArray(parsed.bookings) ? parsed.bookings : seed.bookings
+        };
+      } catch (err) {
+        return buildSeedData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Erro ao salvar estado:', err);
+      }
+    }
+
+    // =======================================================================
+    // VERIFICAÇÃO DE DISPONIBILIDADE DO ARTISTA NA DATA (VAGAS LIBERADAS)
+    // =======================================================================
+    function checkArtistAvailability(dateISO, artistName, ignoreBookingId = null) {
+      if (!dateISO || !artistName || artistName === 'Sem Artista') {
+        return { available: true, remaining: null, totalSlots: null, reason: 'Disponível' };
+      }
+
+      const releasedEntry = appState.availableDates.find(
+        (a) => a.date === dateISO && a.artist === artistName
+      );
+
+      if (!releasedEntry) {
+        return {
+          available: false,
+          remaining: 0,
+          totalSlots: 0,
+          type: 'not_released',
+          reason: 'Data não liberada pelo Admin'
+        };
+      }
+
+      const totalSlots = Math.max(1, Number(releasedEntry.slots) || 1);
+      const usedCount = appState.bookings.filter(
+        (ev) =>
+          ev.id !== ignoreBookingId &&
+          ev.date === dateISO &&
+          ev.artist === artistName &&
+          ev.status !== 'Cancelado'
+      ).length;
+
+      const remaining = Math.max(0, totalSlots - usedCount);
+
+      if (remaining <= 0) {
+        return {
+          available: false,
+          remaining: 0,
+          totalSlots,
+          type: 'exhausted',
+          reason: `Esgotado (${usedCount}/${totalSlots} vaga${totalSlots > 1 ? 's' : ''} preenchida${totalSlots > 1 ? 's' : ''})`
+        };
+      }
+
+      const obsText = releasedEntry.reason ? ` • ${releasedEntry.reason}` : '';
+      return {
+        available: true,
+        remaining,
+        totalSlots,
+        reason: `${remaining} de ${totalSlots} vaga${totalSlots > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}${obsText}`
+      };
+    }
+
+    // =======================================================================
+    // RENDERIZAÇÃO DO CALENDÁRIO E ACOMPANHAMENTO
+    // =======================================================================
+    function updateKPIs() {
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      const prefix = `${year}-${pad2(month + 1)}`;
+
+      const monthBookings = appState.bookings.filter(
+        (b) => b.date && b.date.startsWith(prefix) && b.status !== 'Cancelado'
+      );
+
+      const musaoCount = monthBookings.filter((b) => b.artist === 'Musãozinho').length;
+      const feitosaCount = monthBookings.filter((b) => b.artist === 'Feitosa Brandão').length;
+
+      let totalUnits = 0;
+      monthBookings.forEach((b) => {
+        EQUIPMENT_CATALOG.forEach((eq) => {
+          totalUnits += Number((b.materials && b.materials[eq.key]) || 0);
+        });
+      });
+
+      document.getElementById('kpi-total-month').textContent = monthBookings.length;
+      document.getElementById('kpi-musaozinho').textContent = musaoCount;
+      document.getElementById('kpi-feitosa').textContent = feitosaCount;
+      document.getElementById('kpi-materials').textContent = `${totalUnits} un`;
+    }
+
+    function renderCalendarGrid() {
+      const grid = document.getElementById('calendar-grid');
+      const titleEl = document.getElementById('calendar-month-title');
+      const monthSelect = document.getElementById('calendar-month-select');
+      const yearSelect = document.getElementById('calendar-year-select');
+      const monthBadge = document.getElementById('calendar-grid-month-badge');
+      const yearBadge = document.getElementById('calendar-grid-year-badge');
+      if (!grid || !titleEl) return;
+
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      const monthOnly = viewDate.toLocaleDateString('pt-BR', { month: 'long' });
+      const monthName = `${monthOnly} de ${year}`;
+      titleEl.textContent = monthName;
+
+      if (monthBadge) monthBadge.textContent = monthOnly;
+      if (yearBadge) yearBadge.textContent = String(year);
+      if (monthSelect) monthSelect.value = String(month);
+
+      if (yearSelect) {
+        if (yearSelect.options.length === 0) {
+          const baseYear = new Date().getFullYear();
+          for (let y = baseYear - 2; y <= baseYear + 5; y++) {
+            const opt = document.createElement('option');
+            opt.value = String(y);
+            opt.textContent = String(y);
+            yearSelect.appendChild(opt);
+          }
+        }
+        yearSelect.value = String(year);
+      }
+
+      const firstDayWeekday = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayISO = toISODate(new Date());
+      const artistFilter = document.getElementById('filter-artist').value;
+
+      grid.innerHTML = '';
+
+      for (let i = 0; i < firstDayWeekday; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'h-16 sm:h-24 rounded-xl opacity-30';
+        grid.appendChild(emptyCell);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateISO = `${year}-${pad2(month + 1)}-${pad2(day)}`;
+        const isSelected = dateISO === selectedDateISO;
+        const isToday = dateISO === todayISO;
+
+        let dayBookings = appState.bookings.filter(
+          (b) => b.date === dateISO && b.status !== 'Cancelado'
+        );
+        let dayReleased = appState.availableDates.filter((a) => a.date === dateISO);
+
+        if (artistFilter !== 'ALL') {
+          dayBookings = dayBookings.filter((b) => b.artist === artistFilter);
+          dayReleased = dayReleased.filter((a) => a.artist === artistFilter);
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `relative flex flex-col justify-between h-16 sm:h-24 rounded-xl p-1.5 sm:p-2 text-left border transition ${
+          isSelected
+            ? 'border-gold-400 bg-gold-500/20 ring-2 ring-gold-400'
+            : 'border-black/10 dark:border-white/10 surface-subtle hover:border-gold-400/60'
+        }`;
+
+        const dotsHtml = [];
+        const badgeLabels = [];
+
+        dayReleased.forEach((rel) => {
+          const st = checkArtistAvailability(dateISO, rel.artist);
+          const shortName = rel.artist === 'Musãozinho' ? 'Musão' : 'Feitosa';
+          if (st.available) {
+            dotsHtml.push(`<span class="h-2 w-2 rounded-full bg-emerald-400" title="${rel.artist}: ${st.remaining} vaga(s)"></span>`);
+            if (badgeLabels.length < 2) {
+              badgeLabels.push(
+                `<div class="hidden sm:block truncate rounded px-1 py-0.5 text-[10px] font-semibold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">${shortName} (${st.remaining}/${st.totalSlots})</div>`
+              );
+            }
+          } else {
+            dotsHtml.push(`<span class="h-2 w-2 rounded-full bg-rose-500" title="${rel.artist}: Esgotado"></span>`);
+            if (badgeLabels.length < 2) {
+              badgeLabels.push(
+                `<div class="hidden sm:block truncate rounded px-1 py-0.5 text-[10px] font-semibold bg-rose-500/20 text-rose-600 dark:text-rose-300">${shortName} (Esgotado)</div>`
+              );
+            }
+          }
+        });
+
+        dayBookings.forEach((ev) => {
+          if (ev.artist === 'Musãozinho') {
+            dotsHtml.push('<span class="h-2 w-2 rounded-full bg-amber-400" title="Musãozinho Agendado"></span>');
+          } else if (ev.artist === 'Feitosa Brandão') {
+            dotsHtml.push('<span class="h-2 w-2 rounded-full bg-purple-500" title="Feitosa Brandão Agendado"></span>');
+          } else {
+            dotsHtml.push('<span class="h-2 w-2 rounded-full bg-sky-400" title="Sem Artista"></span>');
+            if (badgeLabels.length < 2) {
+              badgeLabels.push(
+                `<div class="hidden sm:block truncate rounded px-1 py-0.5 text-[10px] font-semibold bg-navy-900/90 text-gold-300">Materiais</div>`
+              );
+            }
+          }
+        });
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xs sm:text-sm font-extrabold ${
+              isToday
+                ? 'flex h-6 w-6 items-center justify-center rounded-full gold-gradient text-navy-950'
+                : ''
+            }">${day}</span>
+            <div class="flex items-center gap-0.5">${dotsHtml.join('')}</div>
+          </div>
+          <div class="w-full space-y-0.5 overflow-hidden">${badgeLabels.join('')}</div>
+        `;
+
+        btn.addEventListener('click', () => {
+          selectedDateISO = dateISO;
+          renderCalendarGrid();
+          renderSelectedDayInspector();
+        });
+
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderSelectedDayInspector() {
+      const titleEl = document.getElementById('selected-day-title');
+      const availEl = document.getElementById('day-artist-availability');
+      const listEl = document.getElementById('day-events-list');
+      if (!titleEl || !availEl || !listEl) return;
+
+      titleEl.textContent = formatDateBR(selectedDateISO);
+
+      const artists = [
+        { name: 'Musãozinho', tag: 'MUS' },
+        { name: 'Feitosa Brandão', tag: 'FB' }
+      ];
+
+      availEl.innerHTML = artists
+        .map((art) => {
+          const status = checkArtistAvailability(selectedDateISO, art.name);
+          const badgeText = status.available
+            ? `${status.remaining}/${status.totalSlots} Livre`
+            : status.type === 'exhausted'
+            ? 'Esgotado'
+            : 'Não liberado';
+          return `
+            <div class="flex items-center justify-between gap-2 rounded-xl surface-subtle p-3">
+              <div class="min-w-0 flex items-center gap-2.5">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gold-500/15 text-[11px] font-extrabold text-gold-600 dark:text-gold-400">${art.tag}</span>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-extrabold">${art.name}</p>
+                  <p class="text-[11px] text-muted-custom truncate">${escapeHtml(status.reason)}</p>
+                </div>
+              </div>
+              <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                status.available
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                  : status.type === 'exhausted'
+                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                  : 'bg-slate-500/15 text-slate-600 dark:text-slate-300'
+              }">
+                ${badgeText}
+              </span>
+            </div>
+          `;
+        })
+        .join('');
+
+      const dayBookings = appState.bookings.filter((b) => b.date === selectedDateISO);
+      const dayReleased = appState.availableDates.filter((a) => a.date === selectedDateISO);
+
+      if (dayBookings.length === 0 && dayReleased.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-xl surface-subtle p-4 text-center text-xs text-muted-custom">
+            Nenhuma data liberada ou ação registrada para este dia.
+          </div>
+        `;
+        return;
+      }
+
+      const itemsHtml = [];
+
+      dayReleased.forEach((rel) => {
+        const st = checkArtistAvailability(selectedDateISO, rel.artist);
+        itemsHtml.push(`
+          <div class="rounded-xl border ${st.available ? 'border-emerald-500/35 bg-emerald-500/10' : 'border-rose-500/35 bg-rose-500/10'} p-3 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold ${st.available ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-300'}">
+                ${st.available ? 'Agenda Aberta' : 'Vagas Esgotadas'} — ${escapeHtml(rel.artist)}
+              </span>
+              <span class="text-[11px] font-extrabold">${st.remaining}/${st.totalSlots} vagas</span>
+            </div>
+            <p class="text-xs text-muted-custom">${escapeHtml(rel.reason || 'Liberado no painel administrativo')}</p>
+          </div>
+        `);
+      });
+
+      dayBookings.forEach((ev) => {
+        const mats = formatMaterialsSummary(ev.materials);
+        itemsHtml.push(`
+          <div class="rounded-xl surface-subtle p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-gold-600 dark:text-gold-400">${escapeHtml(ev.time)} • ${escapeHtml(ev.artist)}</span>
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                ev.status === 'Cancelado'
+                  ? 'bg-rose-500/15 text-rose-500'
+                  : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+              }">${escapeHtml(ev.status)}</span>
+            </div>
+            <p class="text-xs font-semibold">${escapeHtml(ev.address)}</p>
+            <p class="text-[11px] text-muted-custom">Solicitante: ${escapeHtml(ev.requester)}</p>
+            <div class="flex flex-wrap gap-1 pt-1">${mats}</div>
+          </div>
+        `);
+      });
+
+      listEl.innerHTML = itemsHtml.join('');
+    }
+
+    function formatMaterialsSummary(materialsObj) {
+      if (!materialsObj) return '<span class="text-[11px] text-muted-custom">Sem materiais</span>';
+      const chips = [];
+      EQUIPMENT_CATALOG.forEach((eq) => {
+        const qty = Number(materialsObj[eq.key] || 0);
+        if (qty > 0) {
+          chips.push(
+            `<span class="inline-flex items-center gap-1 rounded-lg border border-gold-500/30 bg-gold-500/10 px-2 py-0.5 text-[11px] font-semibold">${eq.label}: <strong>${qty}</strong></span>`
+          );
+        }
+      });
+      return chips.length > 0
+        ? chips.join('')
+        : '<span class="text-[11px] text-muted-custom">Nenhum material solicitado</span>';
+    }
+
+    function renderScheduleFeed() {
+      const container = document.getElementById('schedule-feed-container');
+      const countBadge = document.getElementById('schedule-count-badge');
+      if (!container || !countBadge) return;
+
+      const artistFilter = document.getElementById('filter-artist').value;
+      const searchQuery = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+
+      const filtered = appState.bookings
+        .filter((ev) => {
+          if (artistFilter !== 'ALL' && ev.artist !== artistFilter) return false;
+          if (searchQuery) {
+            const hay = `${ev.address} ${ev.requester} ${ev.artist} ${ev.notes || ''}`.toLowerCase();
+            if (!hay.includes(searchQuery)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+      countBadge.textContent = `${filtered.length} registro${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-xl surface-subtle p-6 text-center text-sm text-muted-custom">
+            Nenhum agendamento encontrado para os filtros aplicados.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map(
+          (ev) => `
+          <div class="rounded-2xl surface-subtle p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-lg gold-gradient px-2.5 py-0.5 text-xs font-extrabold text-navy-950">
+                  ${formatDateBR(ev.date)} às ${escapeHtml(ev.time)}
+                </span>
+                <span class="text-sm font-extrabold">${escapeHtml(ev.artist)}</span>
+                <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  ev.status === 'Cancelado'
+                    ? 'bg-rose-500/15 text-rose-500'
+                    : ev.status === 'Pendente'
+                    ? 'bg-amber-500/15 text-amber-500'
+                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                }">${escapeHtml(ev.status)}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold">Local: ${escapeHtml(ev.address)}</p>
+              <p class="text-xs text-muted-custom">Solicitante: <strong>${escapeHtml(ev.requester)}</strong>${ev.notes ? ` • Obs.: ${escapeHtml(ev.notes)}` : ''}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 lg:max-w-md lg:justify-end">
+              ${formatMaterialsSummary(ev.materials)}
+              <button
+                type="button"
+                data-feed-edit="${ev.id}"
+                class="rounded-lg border border-gold-500/40 bg-gold-500/15 px-2.5 py-1 text-[11px] font-bold text-gold-600 dark:text-gold-300 hover:bg-gold-500/25 transition"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                data-feed-delete="${ev.id}"
+                class="rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 text-[11px] font-bold text-rose-500 hover:bg-rose-500/20 transition"
+              >
+                Excluir
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      container.querySelectorAll('[data-feed-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!isAdminUnlocked) {
+            showToast('Desbloqueie o Painel Admin com senha para editar.', 'info');
+            switchTab('admin');
+            return;
+          }
+          openEditBookingModal(btn.getAttribute('data-feed-edit'));
+        });
+      });
+
+      container.querySelectorAll('[data-feed-delete]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!isAdminUnlocked) {
+            showToast('Desbloqueie o Painel Admin com senha para excluir.', 'info');
+            switchTab('admin');
+            return;
+          }
+          const id = btn.getAttribute('data-feed-delete');
+          appState.bookings = appState.bookings.filter((b) => b.id !== id);
+          saveState();
+          renderAllCalendarViews();
+          if (isAdminUnlocked) renderAdminBookingsList();
+          showToast('Solicitação excluída do calendário.');
+        });
+      });
+    }
+
+    function renderAllCalendarViews() {
+      updateKPIs();
+      renderCalendarGrid();
+      renderSelectedDayInspector();
+      renderScheduleFeed();
+    }
+
+    // =======================================================================
+    // FORMULÁRIO DE NOVA SOLICITAÇÃO + MATERIAIS + TRAVA DE ARTISTA
+    // =======================================================================
+    function renderEquipmentInputs() {
+      const container = document.getElementById('equipment-inputs-list');
+      if (!container) return;
+
+      container.innerHTML = EQUIPMENT_CATALOG.map(
+        (eq) => `
+        <div class="rounded-xl surface-subtle p-3 flex items-center justify-between gap-3">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none flex-1 min-w-0">
+            <input
+              type="checkbox"
+              data-eq-check="${eq.key}"
+              class="h-5 w-5 rounded border-gold-500/50 text-gold-500 focus:ring-gold-500 cursor-pointer"
+            />
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold truncate">${eq.label}</p>
+              <p class="text-[11px] text-muted-custom">Estoque ref.: ${appState.stock[eq.key] || eq.defaultStock} un</p>
+            </div>
+          </label>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-semibold text-muted-custom">Qtd:</span>
+            <input
+              type="number"
+              min="0"
+              max="99"
+              value="0"
+              disabled
+              data-eq-qty="${eq.key}"
+              class="w-16 rounded-xl border border-gold-500/35 surface-card px-2 py-1.5 text-center text-sm font-extrabold disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-gold-500"
+            />
+          </div>
+        </div>
+      `
+      ).join('');
+
+      container.querySelectorAll('[data-eq-check]').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const key = chk.getAttribute('data-eq-check');
+          const qtyInput = container.querySelector(`[data-eq-qty="${key}"]`);
+          if (!qtyInput) return;
+          qtyInput.disabled = !chk.checked;
+          if (chk.checked && Number(qtyInput.value) === 0) {
+            qtyInput.value = '1';
+          } else if (!chk.checked) {
+            qtyInput.value = '0';
+          }
+          updateFormTotalUnits();
+        });
+      });
+
+      // Ao apagar o campo de quantidade para digitar outro número, o item NÃO é desmarcado nem desabilitado.
+      container.querySelectorAll('[data-eq-qty]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const key = inp.getAttribute('data-eq-qty');
+          const chk = container.querySelector(`[data-eq-check="${key}"]`);
+          const rawVal = inp.value.trim();
+          const val = rawVal === '' ? 0 : Math.max(0, Number(rawVal) || 0);
+          if (val > 0 && chk && !chk.checked) {
+            chk.checked = true;
+          }
+          updateFormTotalUnits();
+        });
+
+        inp.addEventListener('blur', () => {
+          const key = inp.getAttribute('data-eq-qty');
+          const chk = container.querySelector(`[data-eq-check="${key}"]`);
+          const val = Math.max(0, Number(inp.value) || 0);
+          if (chk && chk.checked && val === 0) {
+            inp.value = '1';
+          } else if (!chk || !chk.checked) {
+            inp.value = '0';
+          }
+          updateFormTotalUnits();
+        });
+      });
+    }
+
+    function updateFormTotalUnits() {
+      let total = 0;
+      document.querySelectorAll('[data-eq-qty]').forEach((inp) => {
+        if (!inp.disabled) {
+          total += Math.max(0, Number(inp.value) || 0);
+        }
+      });
+      const totalEl = document.getElementById('form-total-units');
+      if (totalEl) totalEl.textContent = `${total} un`;
+    }
+
+    function updateArtistAvailabilityUI() {
+      const dateInput = document.getElementById('req-date');
+      const badgeEl = document.getElementById('date-check-badge');
+      const alertBox = document.getElementById('artist-conflict-alert');
+      const reasonEl = document.getElementById('artist-conflict-reason');
+      if (!dateInput) return;
+
+      const dateISO = dateInput.value;
+      if (badgeEl) {
+        badgeEl.textContent = dateISO
+          ? `Verificando data ${formatDateBR(dateISO)}`
+          : 'Selecione uma data para verificar disponibilidade';
+      }
+
+      let hasConflictSelected = false;
+      let conflictText = '';
+
+      document.querySelectorAll('[data-artist-option]').forEach((card) => {
+        const artistName = card.getAttribute('data-artist-option');
+        const radio = card.querySelector('.artist-radio');
+        const pill = card.querySelector('.artist-status-pill');
+        const subtext = card.querySelector('.artist-status-subtext');
+
+        const status = checkArtistAvailability(dateISO, artistName);
+
+        if (!status.available) {
+          radio.disabled = true;
+          if (radio.checked) {
+            hasConflictSelected = true;
+            conflictText = `${artistName}: ${status.reason}`;
+            radio.checked = false;
+          }
+          card.classList.add('opacity-55', 'cursor-not-allowed', 'border-rose-500/40');
+          card.classList.remove('border-gold-400', 'ring-2', 'ring-gold-400', 'cursor-pointer');
+          pill.className = 'artist-status-pill rounded-full px-2 py-0.5 text-[10px] font-bold bg-rose-500/20 text-rose-600 dark:text-rose-300';
+          pill.textContent = status.type === 'exhausted' ? 'Esgotado' : 'Indisponível';
+          subtext.textContent = status.reason;
+        } else {
+          radio.disabled = false;
+          card.classList.remove('opacity-55', 'cursor-not-allowed', 'border-rose-500/40');
+          card.classList.add('cursor-pointer');
+
+          if (radio.checked) {
+            card.classList.add('border-gold-400', 'ring-2', 'ring-gold-400');
+          } else {
+            card.classList.remove('border-gold-400', 'ring-2', 'ring-gold-400');
+          }
+
+          pill.className = 'artist-status-pill rounded-full px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300';
+          pill.textContent = status.remaining !== null ? `${status.remaining}/${status.totalSlots} livre` : 'Disponível';
+          subtext.textContent =
+            artistName === 'Sem Artista'
+              ? 'Apenas estrutura/materiais'
+              : dateISO
+              ? status.reason
+              : 'Selecione a data';
+        }
+      });
+
+      if (alertBox && reasonEl) {
+        if (hasConflictSelected) {
+          reasonEl.textContent = conflictText;
+          alertBox.classList.remove('hidden');
+        } else {
+          alertBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+
+      const dateISO = document.getElementById('req-date').value;
+      const time = document.getElementById('req-time').value;
+      const address = document.getElementById('req-address').value.trim();
+      const requester = document.getElementById('req-requester').value.trim();
+      const notes = document.getElementById('req-notes').value.trim();
+      const selectedRadio = document.querySelector('input[name="artist"]:checked');
+
+      if (!dateISO || !time || !address || !requester) {
+        showToast('Preencha data, hora, endereço e solicitante.', 'error');
+        return;
+      }
+
+      if (!selectedRadio) {
+        showToast('Selecione um artista disponível ou "Sem Artista".', 'error');
+        return;
+      }
+
+      const artist = selectedRadio.value;
+      const availability = checkArtistAvailability(dateISO, artist);
+      if (!availability.available) {
+        showToast(`Data indisponível para ${artist}: ${availability.reason}`, 'error');
+        updateArtistAvailabilityUI();
+        return;
+      }
+
+      const materials = {};
+      EQUIPMENT_CATALOG.forEach((eq) => {
+        const chk = document.querySelector(`[data-eq-check="${eq.key}"]`);
+        const inp = document.querySelector(`[data-eq-qty="${eq.key}"]`);
+        materials[eq.key] = chk && chk.checked ? Math.max(0, Number(inp.value) || 0) : 0;
+      });
+
+      const newBooking = {
+        id: `SGP-${Math.floor(1000 + Math.random() * 9000)}`,
+        date: dateISO,
+        time,
+        address,
+        artist,
+        requester,
+        status: 'Confirmado',
+        notes,
+        materials
+      };
+
+      appState.bookings.push(newBooking);
+      saveState();
+      syncWithWebhook('booking', newBooking);
+
+      document.getElementById('booking-form').reset();
+      renderEquipmentInputs();
+      updateFormTotalUnits();
+
+      selectedDateISO = dateISO;
+      const [y, m] = dateISO.split('-').map(Number);
+      viewDate = new Date(y, m - 1, 1);
+
+      const postStatus = checkArtistAvailability(dateISO, artist);
+      showToast(
+        artist === 'Sem Artista'
+          ? 'Solicitação registrada com sucesso!'
+          : postStatus.available
+          ? `Agendado para ${artist}! Restam ${postStatus.remaining} de ${postStatus.totalSlots} vaga(s) em ${formatDateBR(dateISO)}.`
+          : `Agendado! As vagas de ${artist} em ${formatDateBR(dateISO)} acabaram de esgotar.`
+      );
+      switchTab('calendario');
+    }
+
+    // =======================================================================
+    // PAINEL ADMINISTRATIVO (LOGIN, DATAS DISPONÍVEIS, ESTOQUE, EDIÇÃO)
+    // =======================================================================
+    function updateAdminLockBadge() {
+      const pill = document.getElementById('admin-lock-pill');
+      const dot = document.getElementById('mobile-admin-dot');
+      if (pill) {
+        pill.textContent = isAdminUnlocked ? 'Desbloqueado' : 'Bloqueado';
+        pill.className = isAdminUnlocked
+          ? 'rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-gold-500/20 text-gold-300 border border-gold-500/30';
+      }
+      if (dot) {
+        dot.className = isAdminUnlocked
+          ? 'absolute top-1.5 right-6 h-2 w-2 rounded-full bg-emerald-400'
+          : 'absolute top-1.5 right-6 h-2 w-2 rounded-full bg-gold-400';
+      }
+    }
+
+    function renderAdminWorkspace() {
+      const loginBox = document.getElementById('admin-login-box');
+      const workspace = document.getElementById('admin-workspace');
+      updateAdminLockBadge();
+
+      if (!isAdminUnlocked) {
+        loginBox.classList.remove('hidden');
+        workspace.classList.add('hidden');
+        return;
+      }
+
+      loginBox.classList.add('hidden');
+      workspace.classList.remove('hidden');
+
+      document.getElementById('webhook-url-input').value = appState.webhookUrl || DEFAULT_WEBHOOK_URL;
+      renderBlockedDatesList();
+      renderStockConfig();
+      renderAdminBookingsList();
+    }
+
+    function renderBlockedDatesList() {
+      const list = document.getElementById('blocked-dates-list');
+      if (!list) return;
+
+      if (appState.availableDates.length === 0) {
+        list.innerHTML = `<div class="rounded-xl surface-subtle p-3 text-xs text-muted-custom text-center">Nenhuma data disponível cadastrada. Cadastre acima para liberar solicitações.</div>`;
+        return;
+      }
+
+      const sorted = [...appState.availableDates].sort((a, b) => a.date.localeCompare(b.date));
+      list.innerHTML = sorted
+        .map((avl) => {
+          const st = checkArtistAvailability(avl.date, avl.artist);
+          return `
+            <div class="rounded-xl surface-subtle p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="text-xs font-extrabold">${escapeHtml(avl.artist)} • ${formatDateBR(avl.date)}</p>
+                  <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    st.available
+                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                      : 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                  }">
+                    ${st.available ? `${st.remaining}/${st.totalSlots} restantes` : 'Esgotado'}
+                  </span>
+                </div>
+                <p class="text-[11px] text-muted-custom truncate">${escapeHtml(avl.reason || 'Agenda liberada')}</p>
+              </div>
+              <button
+                type="button"
+                data-remove-block="${avl.id}"
+                class="rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 text-xs font-bold text-rose-500 hover:bg-rose-500/20 transition shrink-0"
+              >
+                Remover
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      list.querySelectorAll('[data-remove-block]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-remove-block');
+          appState.availableDates = appState.availableDates.filter((a) => a.id !== id);
+          saveState();
+          renderBlockedDatesList();
+          renderAllCalendarViews();
+          showToast('Data removida da agenda disponível.');
+        });
+      });
+    }
+
+    function renderStockConfig() {
+      const grid = document.getElementById('stock-config-grid');
+      if (!grid) return;
+
+      grid.innerHTML = EQUIPMENT_CATALOG.map(
+        (eq) => `
+        <div class="rounded-xl surface-subtle p-3 flex items-center justify-between gap-2">
+          <label for="stock-${eq.key}" class="flex items-center gap-2 text-xs font-bold">
+            <span>${eq.label}</span>
+          </label>
+          <input
+            type="number"
+            min="0"
+            max="999"
+            id="stock-${eq.key}"
+            value="${appState.stock[eq.key] ?? eq.defaultStock}"
+            class="w-16 rounded-lg border border-gold-500/35 surface-card px-2 py-1 text-center text-sm font-extrabold"
+          />
+        </div>
+      `
+      ).join('');
+    }
+
+    function renderAdminBookingsList() {
+      const list = document.getElementById('admin-bookings-list');
+      if (!list) return;
+
+      if (appState.bookings.length === 0) {
+        list.innerHTML = `<div class="rounded-xl surface-subtle p-4 text-center text-xs text-muted-custom">Nenhuma solicitação cadastrada.</div>`;
+        return;
+      }
+
+      const sorted = [...appState.bookings].sort((a, b) =>
+        `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)
+      );
+
+      list.innerHTML = sorted
+        .map(
+          (ev) => `
+          <div class="rounded-2xl surface-subtle p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-lg gold-gradient px-2 py-0.5 text-xs font-extrabold text-navy-950">${formatDateBR(ev.date)} • ${escapeHtml(ev.time)}</span>
+                <span class="text-sm font-extrabold">${escapeHtml(ev.artist)}</span>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold bg-gold-500/15 text-gold-600 dark:text-gold-300">${escapeHtml(ev.status)}</span>
+              </div>
+              <p class="text-xs font-semibold">${escapeHtml(ev.address)}</p>
+              <p class="text-[11px] text-muted-custom">Solicitante: ${escapeHtml(ev.requester)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-edit-booking="${ev.id}"
+                class="rounded-xl border border-gold-500/45 bg-gold-500/15 px-3 py-1.5 text-xs font-bold text-gold-600 dark:text-gold-300 hover:bg-gold-500/25 transition"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                data-delete-booking="${ev.id}"
+                class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-500 hover:bg-rose-500/20 transition"
+              >
+                Excluir
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      list.querySelectorAll('[data-edit-booking]').forEach((btn) => {
+        btn.addEventListener('click', () => openEditBookingModal(btn.getAttribute('data-edit-booking')));
+      });
+
+      list.querySelectorAll('[data-delete-booking]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-delete-booking');
+          appState.bookings = appState.bookings.filter((b) => b.id !== id);
+          saveState();
+          renderAdminBookingsList();
+          renderAllCalendarViews();
+          showToast('Solicitação excluída do calendário.');
+        });
+      });
+    }
+
+    function openEditBookingModal(bookingId) {
+      const booking = appState.bookings.find((b) => b.id === bookingId);
+      if (!booking) return;
+
+      document.getElementById('edit-booking-id').value = booking.id;
+      document.getElementById('edit-date').value = booking.date;
+      document.getElementById('edit-time').value = booking.time;
+      document.getElementById('edit-status').value = booking.status || 'Confirmado';
+      document.getElementById('edit-artist').value = booking.artist;
+      document.getElementById('edit-requester').value = booking.requester;
+      document.getElementById('edit-address').value = booking.address;
+      document.getElementById('edit-notes').value = booking.notes || '';
+
+      const eqGrid = document.getElementById('edit-equipment-grid');
+      eqGrid.innerHTML = EQUIPMENT_CATALOG.map(
+        (eq) => `
+        <div class="rounded-xl surface-subtle p-2.5">
+          <label for="edit-eq-${eq.key}" class="block text-[11px] font-bold truncate mb-1">${eq.label}</label>
+          <input
+            type="number"
+            min="0"
+            max="99"
+            id="edit-eq-${eq.key}"
+            value="${(booking.materials && booking.materials[eq.key]) || 0}"
+            class="w-full rounded-lg border border-gold-500/35 surface-card px-2 py-1 text-center text-sm font-extrabold"
+          />
+        </div>
+      `
+      ).join('');
+
+      const modal = document.getElementById('edit-booking-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditBookingModal() {
+      const modal = document.getElementById('edit-booking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleEditBookingSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-booking-id').value;
+      const idx = appState.bookings.findIndex((b) => b.id === id);
+      if (idx === -1) return;
+
+      const date = document.getElementById('edit-date').value;
+      const time = document.getElementById('edit-time').value;
+      const status = document.getElementById('edit-status').value;
+      const artist = document.getElementById('edit-artist').value;
+      const requester = document.getElementById('edit-requester').value.trim();
+      const address = document.getElementById('edit-address').value.trim();
+      const notes = document.getElementById('edit-notes').value.trim();
+
+      if (status !== 'Cancelado') {
+        const check = checkArtistAvailability(date, artist, id);
+        if (!check.available) {
+          showToast(`Conflito para ${artist}: ${check.reason}`, 'error');
+          return;
+        }
+      }
+
+      const materials = {};
+      EQUIPMENT_CATALOG.forEach((eq) => {
+        materials[eq.key] = Math.max(0, Number(document.getElementById(`edit-eq-${eq.key}`).value) || 0);
+      });
+
+      appState.bookings[idx] = {
+        ...appState.bookings[idx],
+        date,
+        time,
+        status,
+        artist,
+        requester,
+        address,
+        notes,
+        materials
+      };
+
+      saveState();
+      closeEditBookingModal();
+      renderAdminBookingsList();
+      renderAllCalendarViews();
+      showToast('Agendamento atualizado com sucesso!');
+    }
+
+    // =======================================================================
+    // INTEGRAÇÃO GOOGLE APPS SCRIPT
+    // =======================================================================
+    const APPS_SCRIPT_TEMPLATE = `function configurarPlanilhaSGroup() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var azulMarinho = '#0B2545';
+  var dourado = '#D4AF37';
+
+  var sheetAgenda = ss.getSheetByName('Agenda e Solicitações') || ss.insertSheet('Agenda e Solicitações');
+  sheetAgenda.clear();
+  var headersAgenda = [
+    'ID', 'Data', 'Hora', 'Endereço / Local', 'Artista', 'Status',
+    'Van', 'Tenda azul pequena', 'Tenda grande', 'Extensão',
+    'Stand', 'Mesa', 'Wind Banner', 'Solicitante', 'Observações'
+  ];
+  sheetAgenda.getRange(1, 1, 1, headersAgenda.length)
+    .setValues([headersAgenda])
+    .setBackground(azulMarinho)
+    .setFontColor(dourado)
+    .setFontWeight('bold');
+  sheetAgenda.setFrozenRows(1);
+
+  var sheetAdmin = ss.getSheetByName('Gestão Artistas (Admin)') || ss.insertSheet('Gestão Artistas (Admin)');
+  sheetAdmin.clear();
+  var headersVagas = ['Artista', 'Data Disponível', 'Qtd. Vagas', 'Vagas Preenchidas', 'Vagas Restantes', 'Turno / Observação'];
+  sheetAdmin.getRange(1, 1, 1, headersVagas.length)
+    .setValues([headersVagas])
+    .setBackground(azulMarinho)
+    .setFontColor(dourado)
+    .setFontWeight('bold');
+
+  var headersEstoque = ['Material', 'Estoque Total', 'Alocado (Confirmado)', 'Saldo Disponível'];
+  sheetAdmin.getRange(1, 8, 1, headersEstoque.length)
+    .setValues([headersEstoque])
+    .setBackground(azulMarinho)
+    .setFontColor(dourado)
+    .setFontWeight('bold');
+
+  var materiaisIniciais = [
+    ['Van', 3, '=SUMIFS(\\'Agenda e Solicitações\\'!G:G, \\'Agenda e Solicitações\\'!F:F, "Confirmado")', '=I2-J2'],
+    ['Tenda azul pequena', 6, '=SUMIFS(\\'Agenda e Solicitações\\'!H:H, \\'Agenda e Solicitações\\'!F:F, "Confirmado")', '=I3-J3'],
+    ['Tenda grande', 4, '=SUMIFS(\\'Agenda e Solicitações\\'!I:I, \\'Agenda e Solicitações\\'!F:F, "Confirmado")', '=I4-J4'],
+    ['Extensão', 10, '=SUMIFS(\\'Agenda e Solicitações\\'!J:J, \\'Agenda e Solicitações\\'!F:F, "Confirmado")', '=I5-J5'],
+    ['Stand', 4, '=SUMIFS(\\'Agenda e Solicitações\\'!K:K, \\'Agenda e Solicitações\\'!F:F, "Confirmado")', '=I6-J6'],
+    ['Mesa', 10, '=SUMIFS(\\'Agenda e Solicitações\\'!L:L, \\'Agenda e Solicitações\\'!F:F, "Confirmado")', '=I7-J7'],
+    ['Wind Banner', 12, '=SUMIFS(\\'Agenda e Solicitações\\'!M:M, \\'Agenda e Solicitações\\'!F:F, "Confirmado")', '=I8-J8']
+  ];
+  sheetAdmin.getRange(2, 8, materiaisIniciais.length, 4).setValues(materiaisIniciais);
+  sheetAdmin.setFrozenRows(1);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheetAgenda = ss.getSheetByName('Agenda e Solicitações') || ss.getSheets()[0];
+  var sheetAdmin = ss.getSheetByName('Gestão Artistas (Admin)');
+  var payload = JSON.parse(e.postData.contents);
+
+  if (payload.action === 'sync_all') {
+    var lastRow = sheetAgenda.getLastRow();
+    if (lastRow > 1) sheetAgenda.getRange(2, 1, lastRow - 1, 15).clearContent();
+
+    var rows = (payload.bookings || []).map(function(b) {
+      var m = b.materials || {};
+      return [
+        b.id || '', b.date || '', b.time || '', b.address || '', b.artist || '', b.status || 'Confirmado',
+        Number(m.van || 0), Number(m.tendaAzulPequena || 0), Number(m.tendaGrande || 0),
+        Number(m.extensao || 0), Number(m.stand || 0), Number(m.mesa || 0), Number(m.windBanner || 0),
+        b.requester || '', b.notes || ''
+      ];
+    });
+    if (rows.length > 0) sheetAgenda.getRange(2, 1, rows.length, 15).setValues(rows);
+
+    if (sheetAdmin && payload.availableDates) {
+      var lastAdminRow = sheetAdmin.getLastRow();
+      if (lastAdminRow > 1) sheetAdmin.getRange(2, 1, lastAdminRow - 1, 6).clearContent();
+      var availRows = payload.availableDates.map(function(a, idx) {
+        var r = idx + 2;
+        return [
+          a.artist || '',
+          a.date || '',
+          Number(a.slots || 1),
+          '=COUNTIFS(\\'Agenda e Solicitações\\'!B:B, B' + r + ', \\'Agenda e Solicitações\\'!E:E, A' + r + ', \\'Agenda e Solicitações\\'!F:F, "<>Cancelado")',
+          '=MAX(0, C' + r + '-D' + r + ')',
+          a.reason || ''
+        ];
+      });
+      if (availRows.length > 0) sheetAdmin.getRange(2, 1, availRows.length, 6).setValues(availRows);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, mode: 'sync_all' })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var m = payload.materials || {};
+  sheetAgenda.appendRow([
+    payload.id || '',
+    payload.date || '',
+    payload.time || '',
+    payload.address || '',
+    payload.artist || '',
+    payload.status || 'Confirmado',
+    Number(m.van || 0),
+    Number(m.tendaAzulPequena || 0),
+    Number(m.tendaGrande || 0),
+    Number(m.extensao || 0),
+    Number(m.stand || 0),
+    Number(m.mesa || 0),
+    Number(m.windBanner || 0),
+    payload.requester || '',
+    payload.notes || ''
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    async function syncWithWebhook(action, payload) {
+      const targetUrl = appState.webhookUrl || DEFAULT_WEBHOOK_URL;
+      if (!targetUrl) return;
+      try {
+        await fetch(targetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, ...payload })
+        });
+        const badge = document.getElementById('sync-status-badge');
+        if (badge) {
+          badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400"></span> Sincronizado`;
+        }
+      } catch (err) {
+        console.warn('Falha ao enviar para Google Sheets (mantido em modo local):', err);
+      }
+    }
+
+    // =======================================================================
+    // GESTOS TOUCH (SWIPE NO CALENDÁRIO) E BINDING DE EVENTOS
+    // =======================================================================
+    function initSwipeGestures() {
+      const calSurface = document.getElementById('calendar-touch-surface');
+      if (!calSurface) return;
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      calSurface.addEventListener(
+        'touchstart',
+        (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+
+      calSurface.addEventListener(
+        'touchend',
+        (e) => {
+          if (!e.changedTouches || e.changedTouches.length !== 1) return;
+          const deltaX = e.changedTouches[0].clientX - touchStartX;
+          const deltaY = e.changedTouches[0].clientY - touchStartY;
+
+          if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+            if (deltaX > 0) {
+              viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+            } else {
+              viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+            }
+            renderAllCalendarViews();
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    function bindAllEvents() {
+      document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-tab');
+          if (tab) switchTab(tab);
+        });
+      });
+
+      document.getElementById('prev-month-btn').addEventListener('click', () => {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+        renderAllCalendarViews();
+      });
+
+      document.getElementById('next-month-btn').addEventListener('click', () => {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+        renderAllCalendarViews();
+      });
+
+      document.getElementById('calendar-month-select').addEventListener('change', (e) => {
+        const newMonth = Number(e.target.value);
+        viewDate = new Date(viewDate.getFullYear(), newMonth, 1);
+        renderAllCalendarViews();
+      });
+
+      document.getElementById('calendar-year-select').addEventListener('change', (e) => {
+        const newYear = Number(e.target.value);
+        viewDate = new Date(newYear, viewDate.getMonth(), 1);
+        renderAllCalendarViews();
+      });
+
+      document.getElementById('today-month-btn').addEventListener('click', () => {
+        const now = new Date();
+        viewDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        selectedDateISO = toISODate(now);
+        renderAllCalendarViews();
+      });
+
+      document.getElementById('quick-book-day-btn').addEventListener('click', () => {
+        document.getElementById('req-date').value = selectedDateISO;
+        switchTab('solicitacao');
+        updateArtistAvailabilityUI();
+      });
+
+      document.getElementById('filter-artist').addEventListener('change', renderAllCalendarViews);
+      document.getElementById('filter-search').addEventListener('input', renderScheduleFeed);
+
+      document.getElementById('req-date').addEventListener('change', updateArtistAvailabilityUI);
+      document.querySelectorAll('.artist-radio').forEach((radio) => {
+        radio.addEventListener('change', updateArtistAvailabilityUI);
+      });
+      document.getElementById('booking-form').addEventListener('submit', handleBookingSubmit);
+
+      document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('admin-password-input');
+        if (input.value === appState.adminPassword) {
+          isAdminUnlocked = true;
+          input.value = '';
+          renderAdminWorkspace();
+          showToast('Painel Administrativo desbloqueado!');
+        } else {
+          showToast('Senha incorreta. Tente novamente.', 'error');
+        }
+      });
+
+      document.getElementById('lock-admin-btn').addEventListener('click', () => {
+        isAdminUnlocked = false;
+        renderAdminWorkspace();
+        showToast('Painel Administrativo bloqueado.', 'info');
+      });
+
+      document.getElementById('block-artist-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const artist = document.getElementById('block-artist-select').value;
+        const date = document.getElementById('block-date-input').value;
+        const slots = Math.max(1, Number(document.getElementById('block-slots-input').value) || 1);
+        const reason = document.getElementById('block-reason-input').value.trim();
+
+        if (!date) {
+          showToast('Selecione uma data para liberar.', 'error');
+          return;
+        }
+
+        const existingIndex = appState.availableDates.findIndex(
+          (a) => a.artist === artist && a.date === date
+        );
+
+        if (existingIndex !== -1) {
+          appState.availableDates[existingIndex] = {
+            ...appState.availableDates[existingIndex],
+            slots,
+            reason: reason || appState.availableDates[existingIndex].reason
+          };
+          saveState();
+          document.getElementById('block-reason-input').value = '';
+          renderBlockedDatesList();
+          renderAllCalendarViews();
+          showToast(`Vagas de ${artist} em ${formatDateBR(date)} atualizadas para ${slots}!`);
+          return;
+        }
+
+        appState.availableDates.push({
+          id: `avl-${Date.now()}`,
+          artist,
+          date,
+          slots,
+          reason: reason || 'Agenda liberada pelo gestor'
+        });
+        saveState();
+        document.getElementById('block-reason-input').value = '';
+        renderBlockedDatesList();
+        renderAllCalendarViews();
+        showToast(`Data ${formatDateBR(date)} liberada para ${artist} (${slots} vaga${slots > 1 ? 's' : ''})!`);
+      });
+
+      document.getElementById('save-stock-btn').addEventListener('click', () => {
+        EQUIPMENT_CATALOG.forEach((eq) => {
+          const inp = document.getElementById(`stock-${eq.key}`);
+          if (inp) {
+            appState.stock[eq.key] = Math.max(0, Number(inp.value) || 0);
+          }
+        });
+        saveState();
+        renderEquipmentInputs();
+        showToast('Limites de estoque salvos com sucesso!');
+      });
+
+      document.getElementById('sync-now-btn').addEventListener('click', () => {
+        const url = document.getElementById('webhook-url-input').value.trim() || DEFAULT_WEBHOOK_URL;
+        appState.webhookUrl = url;
+        saveState();
+        syncWithWebhook('sync_all', {
+          bookings: appState.bookings,
+          availableDates: appState.availableDates,
+          stock: appState.stock
+        });
+        showToast('Sincronização enviada para o Google Sheets!');
+      });
+
+      document.getElementById('change-password-btn').addEventListener('click', () => {
+        const newPass = document.getElementById('new-admin-password').value.trim();
+        if (newPass.length < 4) {
+          showToast('A nova senha deve ter pelo menos 4 caracteres.', 'error');
+          return;
+        }
+        appState.adminPassword = newPass;
+        saveState();
+        document.getElementById('new-admin-password').value = '';
+        showToast('Senha administrativa atualizada!');
+      });
+
+      document.getElementById('reset-demo-data-btn').addEventListener('click', () => {
+        appState = buildSeedData();
+        saveState();
+        renderAdminWorkspace();
+        renderAllCalendarViews();
+        showToast('Dados de exemplo restaurados.', 'info');
+      });
+
+      document.getElementById('close-edit-modal-btn').addEventListener('click', closeEditBookingModal);
+      document.getElementById('cancel-edit-modal-btn').addEventListener('click', closeEditBookingModal);
+      document.getElementById('edit-booking-form').addEventListener('submit', handleEditBookingSubmit);
+
+      document.getElementById('open-apps-script-modal-btn').addEventListener('click', () => {
+        document.getElementById('apps-script-code').textContent = APPS_SCRIPT_TEMPLATE;
+        const modal = document.getElementById('apps-script-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      document.getElementById('close-script-modal-btn').addEventListener('click', () => {
+        const modal = document.getElementById('apps-script-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      document.getElementById('copy-script-btn').addEventListener('click', () => {
+        const textArea = document.createElement('textarea');
+        textArea.value = APPS_SCRIPT_TEMPLATE;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        showToast('Código Apps Script copiado!');
+      });
+
+      const exportBtn = document.getElementById('export-schedule-btn');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', exportFilteredScheduleToCSV);
+      }
+    }
+
+    // =======================================================================
+    // EXPORTAÇÃO DE INFORMAÇÕES PARA PLANILHA (CSV / EXCEL / GOOGLE SHEETS)
+    // =======================================================================
+    function exportFilteredScheduleToCSV() {
+      const artistFilter = document.getElementById('filter-artist').value;
+      const searchQuery = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+
+      const filtered = appState.bookings
+        .filter((ev) => {
+          if (artistFilter !== 'ALL' && ev.artist !== artistFilter) return false;
+          if (searchQuery) {
+            const hay = `${ev.address} ${ev.requester} ${ev.artist} ${ev.notes || ''}`.toLowerCase();
+            if (!hay.includes(searchQuery)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+      if (filtered.length === 0) {
+        showToast('Não há registros filtrados para exportar.', 'error');
+        return;
+      }
+
+      const headers = [
+        'ID',
+        'Data',
+        'Hora',
+        'Endereco / Local',
+        'Artista',
+        'Status',
+        'Van',
+        'Tenda azul pequena',
+        'Tenda grande',
+        'Extensao',
+        'Stand',
+        'Mesa',
+        'Wind Banner',
+        'Solicitante',
+        'Observacoes'
+      ];
+
+      const escapeCSV = (val) => {
+        const str = val == null ? '' : String(val);
+        return `"${str.replace(/"/g, '""')}"`;
+      };
+
+      const rows = filtered.map((ev) => {
+        const m = ev.materials || {};
+        return [
+          ev.id || '',
+          formatDateBR(ev.date),
+          ev.time || '',
+          ev.address || '',
+          ev.artist || '',
+          ev.status || 'Confirmado',
+          Number(m.van || 0),
+          Number(m.tendaAzulPequena || 0),
+          Number(m.tendaGrande || 0),
+          Number(m.extensao || 0),
+          Number(m.stand || 0),
+          Number(m.mesa || 0),
+          Number(m.windBanner || 0),
+          ev.requester || '',
+          ev.notes || ''
+        ]
+          .map(escapeCSV)
+          .join(';');
+      });
+
+      const csvContent = '\uFEFF' + [headers.map(escapeCSV).join(';'), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const todayStr = toISODate(new Date());
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Agenda_e_Materiais_SGroup_${todayStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(`${filtered.length} registro(s) exportado(s) para planilha!`);
+    }
+
+    // =======================================================================
+    // INICIALIZAÇÃO GERAL DO SISTEMA
+    // =======================================================================
+    window.onload = function () {
+      initTheme();
+      detectPlatformEnvironment();
+      window.addEventListener('resize', detectPlatformEnvironment);
+      renderEquipmentInputs();
+      bindAllEvents();
+      initSwipeGestures();
+      switchTab('calendario');
+    };
+  </script>
+</body>
+</html>
