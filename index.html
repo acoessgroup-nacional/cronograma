@@ -924,6 +924,108 @@
       max-width: 340px;
     }
 
+
+    .admin-cal-box {
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .admin-cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .admin-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .admin-cal-day {
+      min-height: 54px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+
+    .admin-cal-day:hover {
+      border-color: var(--gold-500);
+      transform: translateY(-1px);
+    }
+
+    .admin-cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .admin-cal-day.already-open {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    .admin-cal-day.picked {
+      background: var(--navy-900);
+      border: 2px solid var(--gold-500);
+      color: var(--gold-400);
+      box-shadow: 0 2px 8px rgba(11, 37, 69, 0.25);
+    }
+
+    .admin-cal-sub {
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .picked-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      min-height: 28px;
+    }
+
+    .picked-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--navy-900);
+      color: var(--gold-400);
+      border: 1px solid var(--gold-500);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .picked-chip button {
+      background: none;
+      border: none;
+      color: #FFFFFF;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+    }
+
     @media (max-width: 920px) {
       .cal-layout {
         grid-template-columns: 1fr;
@@ -1255,26 +1357,56 @@
 
           <form id="addDispForm" class="form-grid" style="margin-bottom:16px;">
             <div class="form-group">
-              <label for="dispArtista">Artista *</label>
+              <label for="dispArtista">1. Escolha o Artista *</label>
               <select id="dispArtista" required>
                 <option value="Musãozinho">Musãozinho</option>
                 <option value="Feitosa Brandão">Feitosa Brandão</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="dispData">Data Disponível *</label>
-              <input type="date" id="dispData" required />
-            </div>
-            <div class="form-group">
-              <label for="dispVagas">Quantidade de Vagas no Dia *</label>
+              <label for="dispVagas">Quantidade de Vagas por Dia *</label>
               <input type="number" id="dispVagas" min="1" max="20" value="1" required />
             </div>
-            <div class="form-group">
-              <label for="dispObs">Turno / Observação</label>
+
+            <div class="form-group full">
+              <label>2. Clique nos dias do calendário abaixo para liberar (pode marcar vários dias de uma vez) *</label>
+              <div class="admin-cal-box">
+                <div class="admin-cal-header">
+                  <div class="month-banner">
+                    <select id="adminDispMes" aria-label="Mês Admin"></select>
+                    <span>/</span>
+                    <select id="adminDispAno" aria-label="Ano Admin"></select>
+                  </div>
+                  <div class="nav-arrows">
+                    <button id="adminPrevMonthBtn" class="btn-sm" type="button">&lsaquo; Mês Anterior</button>
+                    <button id="adminClearDatesBtn" class="btn-sm" type="button">Limpar Seleção</button>
+                    <button id="adminNextMonthBtn" class="btn-sm" type="button">Próximo Mês &rsaquo;</button>
+                  </div>
+                </div>
+
+                <div class="legend-row" style="margin-bottom:8px;">
+                  <span class="legend-item"><span class="dot" style="background:#0B2545; border:1px solid #D4AF37;"></span> Selecionado para liberar</span>
+                  <span class="legend-item"><span class="dot" style="background:#22C55E;"></span> Já liberado para este artista</span>
+                </div>
+
+                <div class="cal-weekdays">
+                  <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+                </div>
+                <div id="adminDispCalendarGrid" class="admin-cal-grid"></div>
+
+                <div style="margin-top:10px; font-size:12px; font-weight:700; color:var(--text-muted);">
+                  Dias selecionados (<span id="adminPickedCount">0</span>):
+                </div>
+                <div id="adminPickedChips" class="picked-chips-wrap"></div>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label for="dispObs">Turno / Observação (Opcional)</label>
               <input type="text" id="dispObs" placeholder="Ex: Manhã e Tarde, Horário Comercial..." />
             </div>
-            <div class="form-group full" style="align-items:flex-end;">
-              <button type="submit" class="btn-gold">Liberar Data Disponível</button>
+            <div class="form-group full" style="flex-direction:row; justify-content:flex-end; gap:8px;">
+              <button type="submit" class="btn-gold">Liberar Datas Selecionadas</button>
             </div>
           </form>
 
@@ -1492,7 +1624,10 @@
       isAdmin: sessionStorage.getItem("sgroup_is_admin") === "1",
       currentMonth: new Date().getMonth(),
       currentYear: new Date().getFullYear(),
-      selectedDate: toISODate(new Date())
+      selectedDate: toISODate(new Date()),
+      adminCalMonth: new Date().getMonth(),
+      adminCalYear: new Date().getFullYear(),
+      adminPickedDates: []
     };
 
     function toISODate(d) {
@@ -1708,6 +1843,7 @@
       renderMaterialsForm();
       updateArtistFormAvailability();
       if (state.isAdmin) {
+        renderAdminDispCalendar();
         renderAdminDispTable();
         renderAdminStockGrid();
         renderAdminEventsTable();
@@ -2062,9 +2198,104 @@
       document.getElementById("adminDashboard").style.display = state.isAdmin ? "block" : "none";
       if (state.isAdmin) {
         document.getElementById("scriptUrlInput").value = state.scriptUrl;
+        renderAdminDispCalendar();
         renderAdminDispTable();
         renderAdminStockGrid();
         renderAdminEventsTable();
+      }
+    }
+
+    function initAdminCalendarSelects() {
+      const selM = document.getElementById("adminDispMes");
+      const selY = document.getElementById("adminDispAno");
+      if (!selM || !selY) return;
+      selM.innerHTML = MONTHS_PT.map(function(m, idx) {
+        return '<option value="' + idx + '">' + m + '</option>';
+      }).join("");
+      const baseYear = new Date().getFullYear();
+      let yearsHtml = "";
+      for (let y = baseYear - 1; y <= baseYear + 3; y++) {
+        yearsHtml += '<option value="' + y + '">' + y + '</option>';
+      }
+      selY.innerHTML = yearsHtml;
+      selM.value = state.adminCalMonth;
+      selY.value = state.adminCalYear;
+    }
+
+    function toggleAdminPickedDate(dateISO) {
+      const idx = state.adminPickedDates.indexOf(dateISO);
+      if (idx === -1) {
+        state.adminPickedDates.push(dateISO);
+        state.adminPickedDates.sort();
+      } else {
+        state.adminPickedDates.splice(idx, 1);
+      }
+      renderAdminDispCalendar();
+    }
+
+    window.removePickedDateChip = function(dateISO) {
+      state.adminPickedDates = state.adminPickedDates.filter(function(d) { return d !== dateISO; });
+      renderAdminDispCalendar();
+    };
+
+    function renderAdminDispCalendar() {
+      const grid = document.getElementById("adminDispCalendarGrid");
+      if (!grid) return;
+
+      const selM = document.getElementById("adminDispMes");
+      const selY = document.getElementById("adminDispAno");
+      if (selM) selM.value = state.adminCalMonth;
+      if (selY) selY.value = state.adminCalYear;
+
+      const artista = document.getElementById("dispArtista").value;
+      const firstDay = new Date(state.adminCalYear, state.adminCalMonth, 1).getDay();
+      const daysInMonth = new Date(state.adminCalYear, state.adminCalMonth + 1, 0).getDate();
+
+      grid.innerHTML = "";
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "admin-cal-day empty";
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateISO = state.adminCalYear + "-" + String(state.adminCalMonth + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+        const cell = document.createElement("div");
+        cell.className = "admin-cal-day";
+
+        const isPicked = state.adminPickedDates.indexOf(dateISO) !== -1;
+        const quota = getArtistDayQuota(artista, dateISO);
+
+        if (quota.total > 0) cell.classList.add("already-open");
+        if (isPicked) cell.classList.add("picked");
+
+        let subText = "";
+        if (isPicked) {
+          subText = "Selecionado";
+        } else if (quota.total > 0) {
+          subText = quota.remaining + "/" + quota.total + " vaga";
+        }
+
+        cell.innerHTML = '<span>' + day + '</span>' + (subText ? '<span class="admin-cal-sub">' + subText + '</span>' : '');
+        cell.addEventListener("click", function() {
+          toggleAdminPickedDate(dateISO);
+        });
+        grid.appendChild(cell);
+      }
+
+      const countEl = document.getElementById("adminPickedCount");
+      const chipsEl = document.getElementById("adminPickedChips");
+      if (countEl) countEl.textContent = state.adminPickedDates.length;
+      if (chipsEl) {
+        if (!state.adminPickedDates.length) {
+          chipsEl.innerHTML = '<span style="font-size:12px; color:var(--text-muted);">Clique nos dias do calendário acima para selecionar.</span>';
+        } else {
+          chipsEl.innerHTML = state.adminPickedDates.map(function(d) {
+            return '<span class="picked-chip">' + formatDateMesNome(d) +
+              ' <button type="button" onclick="removePickedDateChip('' + d + '')" title="Remover">&times;</button></span>';
+          }).join("");
+        }
       }
     }
 
@@ -2570,34 +2801,72 @@
         checkAdminView();
       });
 
+      document.getElementById("dispArtista").addEventListener("change", function() {
+        renderAdminDispCalendar();
+      });
+
+      document.getElementById("adminDispMes").addEventListener("change", function(e) {
+        state.adminCalMonth = Number(e.target.value);
+        renderAdminDispCalendar();
+      });
+
+      document.getElementById("adminDispAno").addEventListener("change", function(e) {
+        state.adminCalYear = Number(e.target.value);
+        renderAdminDispCalendar();
+      });
+
+      document.getElementById("adminPrevMonthBtn").addEventListener("click", function() {
+        state.adminCalMonth--;
+        if (state.adminCalMonth < 0) { state.adminCalMonth = 11; state.adminCalYear--; }
+        renderAdminDispCalendar();
+      });
+
+      document.getElementById("adminNextMonthBtn").addEventListener("click", function() {
+        state.adminCalMonth++;
+        if (state.adminCalMonth > 11) { state.adminCalMonth = 0; state.adminCalYear++; }
+        renderAdminDispCalendar();
+      });
+
+      document.getElementById("adminClearDatesBtn").addEventListener("click", function() {
+        state.adminPickedDates = [];
+        renderAdminDispCalendar();
+      });
+
       document.getElementById("addDispForm").addEventListener("submit", async function(e) {
         e.preventDefault();
         const artista = document.getElementById("dispArtista").value;
-        const data = normalizeDateISO(document.getElementById("dispData").value);
         const vagas = Number(document.getElementById("dispVagas").value) || 1;
         const obs = document.getElementById("dispObs").value.trim();
 
-        const existing = state.disponibilidades.find(function(d) {
-          return d.artista === artista && d.data === data;
-        });
-        if (existing) {
-          existing.vagas = vagas;
-          existing.obs = obs;
-        } else {
-          state.disponibilidades.push({
-            id: "DISP-" + Date.now().toString().slice(-5),
-            artista: artista,
-            data: data,
-            vagas: vagas,
-            obs: obs
-          });
+        if (!state.adminPickedDates.length) {
+          showToast("Clique em pelo menos um dia no calendário para liberar.");
+          return;
         }
 
+        state.adminPickedDates.forEach(function(data, idx) {
+          const existing = state.disponibilidades.find(function(d) {
+            return d.artista === artista && d.data === data;
+          });
+          if (existing) {
+            existing.vagas = vagas;
+            existing.obs = obs;
+          } else {
+            state.disponibilidades.push({
+              id: "DISP-" + Date.now().toString().slice(-5) + "-" + idx,
+              artista: artista,
+              data: data,
+              vagas: vagas,
+              obs: obs
+            });
+          }
+        });
+
+        const totalLiberados = state.adminPickedDates.length;
+        state.adminPickedDates = [];
         saveLocal();
         renderAll();
-        e.target.reset();
-        document.getElementById("dispVagas").value = "1";
-        showToast("Data disponível liberada para o artista!");
+        document.getElementById("dispObs").value = "";
+        showToast(totalLiberados + " data(s) liberada(s) para " + artista + "!");
         await pushToSheets({ acao: "salvar_admin", disponibilidades: state.disponibilidades, estoque: state.estoque });
       });
 
@@ -2703,6 +2972,7 @@
 
       loadLocal();
       initMonthYearSelects();
+      initAdminCalendarSelects();
       bindEvents();
       renderAll();
       fetchFromSheets();
