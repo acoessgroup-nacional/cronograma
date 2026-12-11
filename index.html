@@ -749,6 +749,20 @@
       box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
     }
 
+    .time-range-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-sep {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
     .artist-selector {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -844,7 +858,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
-      min-width: 760px;
+      min-width: 780px;
     }
 
     th {
@@ -1080,7 +1094,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">Cronograma & Requisições de Materiais</div>
-            <div class="card-sub">Acompanhamento geral de datas, horários, endereços, artistas, parceiros e quantidades</div>
+            <div class="card-sub">Ordem: Data • Hora • Endereço • Artista • Parceiro • Materiais • Solicitante • Status</div>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span id="tableCountBadge" class="status-badge st-blue">0 registros</span>
@@ -1092,14 +1106,15 @@
           <table>
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Data / Hora</th>
+                <th>Data</th>
+                <th>Hora</th>
                 <th>Endereço / Local</th>
                 <th>Artista</th>
                 <th>Parceiro</th>
                 <th>Materiais Solicitados</th>
                 <th>Solicitante</th>
                 <th>Status</th>
+                <th>ID</th>
               </tr>
             </thead>
             <tbody id="scheduleTableBody"></tbody>
@@ -1114,7 +1129,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">Nova Solicitação de Ação e Materiais</div>
-            <div class="card-sub">Preencha data, hora, endereço, parceiro e escolha o artista nas datas liberadas. As vagas vão se esgotando conforme preenchidas.</div>
+            <div class="card-sub">Preencha data, horário de início e término, endereço, parceiro e escolha o artista nas datas liberadas.</div>
           </div>
         </div>
 
@@ -1124,8 +1139,12 @@
             <input type="date" id="reqData" required />
           </div>
           <div class="form-group">
-            <label for="reqHora">Hora *</label>
-            <input type="text" id="reqHora" placeholder="Ex: 09:00 às 13:00" required />
+            <label>Horário (Início e Término) *</label>
+            <div class="time-range-row">
+              <input type="time" id="reqHoraInicio" value="09:00" required />
+              <span class="time-sep">às</span>
+              <input type="time" id="reqHoraFim" value="13:00" required />
+            </div>
           </div>
           <div class="form-group full">
             <label for="reqEndereco">Endereço / Local da Ação *</label>
@@ -1230,7 +1249,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">1. Cadastrar Datas Disponíveis dos Artistas</div>
-              <div class="card-sub">Cadastre os dias e a quantidade de vagas para Musãozinho e Feitosa Brandão. No painel principal as vagas vão se esgotando automaticamente.</div>
+              <div class="card-sub">Cadastre os dias e a quantidade de vagas para Musãozinho e Feitosa Brandão.</div>
             </div>
           </div>
 
@@ -1327,12 +1346,13 @@
             <table>
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Data / Hora</th>
+                  <th>Data</th>
+                  <th>Hora</th>
                   <th>Endereço</th>
                   <th>Artista</th>
                   <th>Parceiro</th>
                   <th>Status</th>
+                  <th>ID</th>
                   <th>Ações</th>
                 </tr>
               </thead>
@@ -1359,8 +1379,12 @@
           <input type="date" id="editData" required />
         </div>
         <div class="form-group">
-          <label for="editHora">Hora</label>
-          <input type="text" id="editHora" required />
+          <label>Horário (Início e Término)</label>
+          <div class="time-range-row">
+            <input type="time" id="editHoraInicio" required />
+            <span class="time-sep">às</span>
+            <input type="time" id="editHoraFim" />
+          </div>
         </div>
         <div class="form-group">
           <label for="editArtista">Artista</label>
@@ -1410,11 +1434,11 @@
   <div id="scriptModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="card-header">
-        <div class="card-title">Código Google Apps Script (16 Colunas + Parceiro)</div>
+        <div class="card-title">Código Google Apps Script (Datas e Horas Limpas)</div>
         <button id="closeScriptModalBtn" class="btn-sm" type="button">Fechar</button>
       </div>
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-        Cole este código em <strong>Extensões &gt; Apps Script</strong> na sua planilha <em>Controle de Agenda e Materiais - SGroup</em> e clique em <strong>Implantar &gt; Gerenciar implantações &gt; Nova versão</strong> (acesso: Qualquer pessoa).
+        Cole este código em <strong>Extensões &gt; Apps Script</strong> na sua planilha e clique em <strong>Implantar &gt; Gerenciar implantações &gt; Nova versão</strong>.
       </p>
       <textarea id="appsScriptCodeBox" rows="14" readonly style="font-family:monospace; font-size:12px;"></textarea>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
@@ -1440,6 +1464,16 @@
       "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
       "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
     ];
+
+    const MONTHS_SHORT = [
+      "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
+      "Jul", "Ago", "Set", "Out", "Nov", "Dez"
+    ];
+
+    const MONTHS_MAP_EN = {
+      jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
+      jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12"
+    };
 
     const state = {
       eventos: [],
@@ -1468,10 +1502,98 @@
       return y + "-" + m + "-" + day;
     }
 
-    function formatDateBR(iso) {
-      if (!iso || !iso.includes("-")) return iso || "";
+    // Limpa datas que venham do Google Sheets como "undefined/0300.../Fri Jan 01 2027 00:00:00 GMT" ou "DD/MM/YYYY"
+    function normalizeDateISO(raw) {
+      if (!raw) return "";
+      const s = String(raw).trim();
+
+      // Já está em YYYY-MM-DD
+      const isoMatch = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) return isoMatch[1] + "-" + isoMatch[2] + "-" + isoMatch[3];
+
+      // Formato brasileiro DD/MM/YYYY
+      const brMatch = s.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+      if (brMatch) {
+        return brMatch[3] + "-" + brMatch[2].padStart(2, "0") + "-" + brMatch[1].padStart(2, "0");
+      }
+
+      // Formato Date.toString() em inglês ex: "Fri Jan 01 2027 00:00:00 GMT"
+      const enMatch = s.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(\d{4})\b/i);
+      if (enMatch) {
+        const m = MONTHS_MAP_EN[enMatch[1].toLowerCase()];
+        const d = String(enMatch[2]).padStart(2, "0");
+        return enMatch[3] + "-" + m + "-" + d;
+      }
+
+      return "";
+    }
+
+    // Limpa horários que venham como "Sat Dec 30 1899 14:00:00 GMT-0234..." ou "09:00:00"
+    function normalizeTimeText(raw) {
+      if (!raw) return "";
+      const s = String(raw).trim();
+
+      // Se vier objeto Date do Google Sheets (1899) ou string GMT com HH:MM:SS
+      const gmtMatch = s.match(/(?:1899|1900|GMT).*?\b(\d{2}):(\d{2})(?::\d{2})?/i);
+      if (gmtMatch) {
+        return gmtMatch[1] + ":" + gmtMatch[2];
+      }
+
+      // Se já estiver limpo como "09:00 às 13:00" ou "14:00"
+      const rangeMatch = s.match(/(\d{1,2}:\d{2})\s*(?:às|a|-|ate|até)\s*(\d{1,2}:\d{2})/i);
+      if (rangeMatch) {
+        return rangeMatch[1].padStart(5, "0") + " às " + rangeMatch[2].padStart(5, "0");
+      }
+
+      const singleTime = s.match(/\b(\d{1,2}):(\d{2})(?::\d{2})?\b/);
+      if (singleTime && s.length <= 12) {
+        return singleTime[1].padStart(2, "0") + ":" + singleTime[2];
+      }
+
+      return s.replace(/^9:$/, "09:00");
+    }
+
+    // Formata YYYY-MM-DD para DD/MM/AAAA
+    function formatDateBR(raw) {
+      const iso = normalizeDateISO(raw);
+      if (!iso) return raw ? String(raw) : "-";
       const parts = iso.split("-");
       return parts[2] + "/" + parts[1] + "/" + parts[0];
+    }
+
+    // Formata YYYY-MM-DD para DD/Mês/AAAA (ex: 15/Dez/2026)
+    function formatDateMesNome(raw) {
+      const iso = normalizeDateISO(raw);
+      if (!iso) return raw ? String(raw) : "-";
+      const parts = iso.split("-");
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const monthName = MONTHS_SHORT[monthIdx] || parts[1];
+      return parts[2] + "/" + monthName + "/" + parts[0];
+    }
+
+    function normalizeEvent(ev, idx) {
+      return {
+        id: String(ev.id || "SGP-" + (idx + 1)),
+        data: normalizeDateISO(ev.data),
+        hora: normalizeTimeText(ev.hora),
+        endereco: String(ev.endereco || "").trim(),
+        artista: String(ev.artista || "Sem Artista").trim(),
+        parceiro: String(ev.parceiro || "").trim(),
+        status: String(ev.status || "Confirmado").trim(),
+        materiais: ev.materiais || {},
+        solicitante: String(ev.solicitante || "").trim(),
+        obs: String(ev.obs || "").trim()
+      };
+    }
+
+    function normalizeDisp(d, idx) {
+      return {
+        id: String(d.id || "DISP-" + (idx + 1)),
+        artista: String(d.artista || "").trim(),
+        data: normalizeDateISO(d.data),
+        vagas: Number(d.vagas) || 1,
+        obs: String(d.obs || "").trim()
+      };
     }
 
     function showToast(msg) {
@@ -1495,8 +1617,8 @@
         const ev = JSON.parse(localStorage.getItem("sgroup_eventos_v2") || "null");
         const disp = JSON.parse(localStorage.getItem("sgroup_disp_v2") || "null");
         const est = JSON.parse(localStorage.getItem("sgroup_estoque_v2") || "null");
-        if (Array.isArray(ev)) state.eventos = ev;
-        if (Array.isArray(disp)) state.disponibilidades = disp;
+        if (Array.isArray(ev)) state.eventos = ev.map(normalizeEvent);
+        if (Array.isArray(disp)) state.disponibilidades = disp.map(normalizeDisp);
         if (est && typeof est === "object") state.estoque = Object.assign({}, state.estoque, est);
       } catch (e) {
         console.warn("Erro ao ler cache local:", e);
@@ -1523,8 +1645,8 @@
         const res = await fetch(url + "?t=" + Date.now(), { method: "GET" });
         const data = await res.json();
         if (data && data.sucesso) {
-          if (Array.isArray(data.eventos)) state.eventos = data.eventos;
-          if (Array.isArray(data.disponibilidades)) state.disponibilidades = data.disponibilidades;
+          if (Array.isArray(data.eventos)) state.eventos = data.eventos.map(normalizeEvent);
+          if (Array.isArray(data.disponibilidades)) state.disponibilidades = data.disponibilidades.map(normalizeDisp);
           if (data.estoque && typeof data.estoque === "object") {
             state.estoque = Object.assign({}, state.estoque, data.estoque);
           }
@@ -1690,7 +1812,7 @@
     }
 
     function renderDayDetails() {
-      document.getElementById("selectedDayTitle").textContent = "Data: " + formatDateBR(state.selectedDate);
+      document.getElementById("selectedDayTitle").textContent = "Data: " + formatDateMesNome(state.selectedDate);
       const statusBox = document.getElementById("dayArtistsStatus");
       const listBox = document.getElementById("dayEventsList");
 
@@ -1724,7 +1846,7 @@
         const stClass = ev.status === "Cancelado" ? "st-red" : (ev.status === "Em Análise" ? "st-amber" : "st-green");
         return '<div class="event-item">' +
           '<div class="event-item-top"><div>' +
-          '<div style="font-size:13px; font-weight:800;">' + ev.hora + ' • ' + ev.artista + '</div>' +
+          '<div style="font-size:13px; font-weight:800;">' + (ev.hora || "-") + ' • ' + ev.artista + '</div>' +
           (ev.parceiro ? '<div style="font-size:12px; font-weight:700; color:var(--gold-600);">Parceiro: ' + ev.parceiro + '</div>' : '') +
           '<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">' + ev.endereco + '</div>' +
           '</div><span class="status-badge ' + stClass + '">' + ev.status + '</span></div>' +
@@ -1753,7 +1875,7 @@
       document.getElementById("tableCountBadge").textContent = filtered.length + " registro(s)";
 
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:18px;">Nenhum registro encontrado.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:18px;">Nenhum registro encontrado.</td></tr>';
         return;
       }
 
@@ -1765,14 +1887,15 @@
         });
         const stClass = ev.status === "Cancelado" ? "st-red" : (ev.status === "Em Análise" ? "st-amber" : "st-green");
         return '<tr>' +
-          '<td><strong>' + ev.id + '</strong></td>' +
-          '<td><strong>' + formatDateBR(ev.data) + '</strong><br><span style="font-size:11px; color:var(--text-muted);">' + ev.hora + '</span></td>' +
+          '<td><strong>' + formatDateMesNome(ev.data) + '</strong></td>' +
+          '<td><strong>' + (ev.hora || "-") + '</strong></td>' +
           '<td>' + ev.endereco + '</td>' +
           '<td><strong>' + ev.artista + '</strong></td>' +
           '<td>' + (ev.parceiro || "-") + '</td>' +
           '<td>' + (mats.length ? mats.join(", ") : "Nenhum material") + '</td>' +
           '<td>' + (ev.solicitante || "-") + '</td>' +
           '<td><span class="status-badge ' + stClass + '">' + ev.status + '</span></td>' +
+          '<td style="font-size:11px; color:var(--text-muted);">' + ev.id + '</td>' +
           '</tr>';
       }).join("");
     }
@@ -1889,19 +2012,35 @@
       });
     }
 
+    // Exportar planilha exatamente na ordem: Data, Hora, Endereço, Artista, Parceiro e depois o restante
     function exportToCSV() {
       const headers = [
-        "ID", "Data", "Hora", "Endereco/Local", "Artista", "Parceiro", "Status",
+        "Data", "Hora", "Endereco/Local", "Artista", "Parceiro",
         "Van", "Tenda azul pequena", "Tenda grande", "Extensao", "Stand", "Mesa", "Wind Banner",
-        "Solicitante", "Observacoes"
+        "Solicitante", "Status", "Observacoes", "ID"
       ];
-      const rows = state.eventos.map(function(ev) {
+      const sorted = state.eventos.slice().sort(function(a, b) {
+        return (a.data || "").localeCompare(b.data || "");
+      });
+      const rows = sorted.map(function(ev) {
         const m = ev.materiais || {};
         return [
-          ev.id, ev.data, ev.hora, ev.endereco, ev.artista, ev.parceiro || "", ev.status,
-          m.van || 0, m.tenda_pequena || 0, m.tenda_grande || 0, m.extensao || 0,
-          m.stand || 0, m.mesa || 0, m.wind_banner || 0,
-          ev.solicitante || "", ev.obs || ""
+          formatDateMesNome(ev.data),
+          normalizeTimeText(ev.hora),
+          ev.endereco,
+          ev.artista,
+          ev.parceiro || "",
+          m.van || 0,
+          m.tenda_pequena || 0,
+          m.tenda_grande || 0,
+          m.extensao || 0,
+          m.stand || 0,
+          m.mesa || 0,
+          m.wind_banner || 0,
+          ev.solicitante || "",
+          ev.status,
+          ev.obs || "",
+          ev.id
         ].map(function(v) {
           return '"' + String(v).replace(/"/g, '""') + '"';
         }).join(";");
@@ -1915,7 +2054,7 @@
       a.download = "Cronograma_SGroup_" + toISODate(new Date()) + ".csv";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Planilha CSV exportada com sucesso!");
+      showToast("Planilha CSV exportada na ordem solicitada!");
     }
 
     function checkAdminView() {
@@ -1945,7 +2084,7 @@
           : '<span class="status-badge st-red">Esgotado</span>';
         return '<tr>' +
           '<td><strong>' + d.artista + '</strong></td>' +
-          '<td>' + formatDateBR(d.data) + '</td>' +
+          '<td>' + formatDateMesNome(d.data) + '</td>' +
           '<td>' + d.vagas + '</td>' +
           '<td>' + q.used + '</td>' +
           '<td><strong>' + q.remaining + '</strong></td>' +
@@ -1981,17 +2120,18 @@
         return (a.data || "").localeCompare(b.data || "");
       });
       if (!sorted.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:14px;">Nenhuma solicitação cadastrada.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:14px;">Nenhuma solicitação cadastrada.</td></tr>';
         return;
       }
       tbody.innerHTML = sorted.map(function(ev) {
         return '<tr>' +
-          '<td><strong>' + ev.id + '</strong></td>' +
-          '<td>' + formatDateBR(ev.data) + '<br><span style="font-size:11px; color:var(--text-muted);">' + ev.hora + '</span></td>' +
+          '<td><strong>' + formatDateMesNome(ev.data) + '</strong></td>' +
+          '<td>' + (ev.hora || "-") + '</td>' +
           '<td>' + ev.endereco + '</td>' +
           '<td>' + ev.artista + '</td>' +
           '<td>' + (ev.parceiro || "-") + '</td>' +
           '<td>' + ev.status + '</td>' +
+          '<td style="font-size:11px; color:var(--text-muted);">' + ev.id + '</td>' +
           '<td style="white-space:nowrap;">' +
           '<button class="btn-sm" type="button" onclick="openEditModal(\'' + ev.id + '\')">Editar</button> ' +
           '<button class="btn-danger" type="button" onclick="deleteEvento(\'' + ev.id + '\')">Excluir</button>' +
@@ -2012,8 +2152,12 @@
       const ev = state.eventos.find(function(e) { return e.id === id; });
       if (!ev) return;
       document.getElementById("editId").value = ev.id;
-      document.getElementById("editData").value = ev.data;
-      document.getElementById("editHora").value = ev.hora;
+      document.getElementById("editData").value = normalizeDateISO(ev.data);
+
+      const times = (ev.hora || "").match(/\d{2}:\d{2}/g) || ["09:00", "13:00"];
+      document.getElementById("editHoraInicio").value = times[0] || "09:00";
+      document.getElementById("editHoraFim").value = times[1] || "";
+
       document.getElementById("editArtista").value = ev.artista;
       document.getElementById("editParceiro").value = ev.parceiro || "";
       document.getElementById("editStatus").value = ev.status;
@@ -2061,17 +2205,19 @@
         "",
         "    const eventos = [];",
         "    if (sheetAgenda && sheetAgenda.getLastRow() > 1) {",
-        "      const dados = sheetAgenda.getRange(2, 1, sheetAgenda.getLastRow() - 1, 16).getValues();",
+        "      const range = sheetAgenda.getRange(2, 1, sheetAgenda.getLastRow() - 1, 16);",
+        "      const dados = range.getValues();",
+        "      const textos = range.getDisplayValues();",
         "      dados.forEach(function(linha, idx) {",
         "        if (!linha[0] && !linha[1]) return;",
         "        eventos.push({",
-        "          id: String(linha[0] || 'SGP-' + (idx + 1)),",
-        "          data: formatarDataISO(linha[1]),",
-        "          hora: formatarHora(linha[2]),",
-        "          endereco: String(linha[3] || ''),",
-        "          artista: String(linha[4] || 'Sem Artista'),",
-        "          parceiro: String(linha[5] || ''),",
-        "          status: String(linha[6] || 'Confirmado'),",
+        "          id: String(textos[idx][0] || 'SGP-' + (idx + 1)),",
+        "          data: formatarDataISO(linha[1], textos[idx][1]),",
+        "          hora: formatarHora(linha[2], textos[idx][2]),",
+        "          endereco: String(textos[idx][3] || ''),",
+        "          artista: String(textos[idx][4] || 'Sem Artista'),",
+        "          parceiro: String(textos[idx][5] || ''),",
+        "          status: String(textos[idx][6] || 'Confirmado'),",
         "          materiais: {",
         "            van: Number(linha[7]) || 0,",
         "            tenda_pequena: Number(linha[8]) || 0,",
@@ -2081,8 +2227,8 @@
         "            mesa: Number(linha[12]) || 0,",
         "            wind_banner: Number(linha[13]) || 0",
         "          },",
-        "          solicitante: String(linha[14] || ''),",
-        "          obs: String(linha[15] || '')",
+        "          solicitante: String(textos[idx][14] || ''),",
+        "          obs: String(textos[idx][15] || '')",
         "        });",
         "      });",
         "    }",
@@ -2092,7 +2238,9 @@
         "",
         "    if (sheetAdmin && sheetAdmin.getLastRow() > 1) {",
         "      const maxCols = Math.max(sheetAdmin.getLastColumn(), 13);",
-        "      const dadosAdmin = sheetAdmin.getRange(1, 1, sheetAdmin.getLastRow(), maxCols).getValues();",
+        "      const rangeAdm = sheetAdmin.getRange(1, 1, sheetAdmin.getLastRow(), maxCols);",
+        "      const dadosAdmin = rangeAdm.getValues();",
+        "      const textosAdmin = rangeAdm.getDisplayValues();",
         "      const mapaMateriais = {",
         "        'van': 'van', 'tenda azul pequena': 'tenda_pequena', 'tenda grande': 'tenda_grande',",
         "        'extensão': 'extensao', 'extensao': 'extensao', 'stand': 'stand', 'mesa': 'mesa', 'wind banner': 'wind_banner'",
@@ -2103,9 +2251,9 @@
         "          disponibilidades.push({",
         "            id: 'DISP-' + idx,",
         "            artista: colA.indexOf('mus') !== -1 ? 'Musãozinho' : 'Feitosa Brandão',",
-        "            data: formatarDataISO(linha[1]),",
+        "            data: formatarDataISO(linha[1], textosAdmin[idx][1]),",
         "            vagas: Number(linha[2]) || 1,",
-        "            obs: String(linha[6] || '')",
+        "            obs: String(textosAdmin[idx][6] || '')",
         "          });",
         "        }",
         "        const nomeMatI = String(linha[8] || '').trim().toLowerCase();",
@@ -2163,12 +2311,17 @@
         "    const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();",
         "    for (let i = 0; i < ids.length; i++) {",
         "      if (String(ids[i][0]) === String(ev.id)) {",
-        "        sheet.getRange(i + 2, 1, 1, 16).setValues([novaLinha]);",
+        "        const rng = sheet.getRange(i + 2, 1, 1, 16);",
+        "        rng.setNumberFormat('@');",
+        "        rng.setValues([novaLinha]);",
         "        return;",
         "      }",
         "    }",
         "  }",
-        "  sheet.appendRow(novaLinha);",
+        "  const nextRow = lastRow + 1;",
+        "  const rng = sheet.getRange(nextRow, 1, 1, 16);",
+        "  rng.setNumberFormat('@');",
+        "  rng.setValues([novaLinha]);",
         "}",
         "",
         "function gravarTodosEventos(ss, eventos) {",
@@ -2186,7 +2339,9 @@
         "      ev.solicitante || '', ev.obs || ''",
         "    ];",
         "  });",
-        "  sheet.getRange(2, 1, linhas.length, 16).setValues(linhas);",
+        "  const rng = sheet.getRange(2, 1, linhas.length, 16);",
+        "  rng.setNumberFormat('@');",
+        "  rng.setValues(linhas);",
         "}",
         "",
         "function excluirEventoPorId(ss, id) {",
@@ -2205,7 +2360,9 @@
         "  sheet.getRange(startRow, 1, 25, 7).clearContent();",
         "  disponibilidades.forEach(function(d, idx) {",
         "    const r = startRow + idx;",
-        "    sheet.getRange(r, 1, 1, 3).setValues([[d.artista, d.data, Number(d.vagas) || 1]]);",
+        "    const rng = sheet.getRange(r, 1, 1, 3);",
+        "    rng.setNumberFormat('@');",
+        "    rng.setValues([[d.artista, d.data, Number(d.vagas) || 1]]);",
         "    sheet.getRange(r, 4).setFormula('=COUNTIFS(\\'' + SHEET_AGENDA + '\\'!$E$2:$E$500; A' + r + '; \\'' + SHEET_AGENDA + '\\'!$B$2:$B$500; B' + r + '; \\'' + SHEET_AGENDA + '\\'!$G$2:$G$500; \"<>Cancelado\")');",
         "    sheet.getRange(r, 5).setFormula('=MAX(0; C' + r + '-D' + r + ')');",
         "    sheet.getRange(r, 6).setFormula('=IF(E' + r + '<=0; \"Esgotado\"; \"Disponível\")');",
@@ -2222,16 +2379,23 @@
         "  }",
         "}",
         "",
-        "function formatarDataISO(valor) {",
-        "  if (!valor) return '';",
-        "  if (valor instanceof Date) return valor.getFullYear() + '-' + String(valor.getMonth()+1).padStart(2,'0') + '-' + String(valor.getDate()).padStart(2,'0');",
-        "  return String(valor).trim();",
+        "function formatarDataISO(valor, texto) {",
+        "  if (valor instanceof Date) {",
+        "    return Utilities.formatDate(valor, 'America/Fortaleza', 'yyyy-MM-dd');",
+        "  }",
+        "  const s = String(texto || valor || '').trim();",
+        "  const br = s.match(/(\\d{2})\\/(\\d{2})\\/(\\d{4})/);",
+        "  if (br) return br[3] + '-' + br[2] + '-' + br[1];",
+        "  const iso = s.match(/(\\d{4})-(\\d{2})-(\\d{2})/);",
+        "  if (iso) return iso[1] + '-' + iso[2] + '-' + iso[3];",
+        "  return s;",
         "}",
         "",
-        "function formatarHora(valor) {",
-        "  if (!valor) return '';",
-        "  if (valor instanceof Date) return String(valor.getHours()).padStart(2,'0') + ':' + String(valor.getMinutes()).padStart(2,'0');",
-        "  return String(valor).trim();",
+        "function formatarHora(valor, texto) {",
+        "  if (valor instanceof Date) {",
+        "    return Utilities.formatDate(valor, 'America/Fortaleza', 'HH:mm');",
+        "  }",
+        "  return String(texto || valor || '').trim();",
         "}",
         "",
         "function respostaJSON(obj) {",
@@ -2324,8 +2488,13 @@
 
       document.getElementById("solicitarForm").addEventListener("submit", async function(e) {
         e.preventDefault();
-        const data = document.getElementById("reqData").value;
+        const data = normalizeDateISO(document.getElementById("reqData").value);
         const artista = document.getElementById("reqArtista").value;
+
+        if (!data) {
+          showToast("Selecione uma data válida.");
+          return;
+        }
 
         if (artista !== "Sem Artista") {
           const q = getArtistDayQuota(artista, data);
@@ -2335,6 +2504,10 @@
             return;
           }
         }
+
+        const hIni = document.getElementById("reqHoraInicio").value.trim();
+        const hFim = document.getElementById("reqHoraFim").value.trim();
+        const horaFormatada = hFim ? (hIni + " às " + hFim) : hIni;
 
         const materiais = {};
         MATERIALS_CONFIG.forEach(function(cfg) { materiais[cfg.key] = 0; });
@@ -2347,7 +2520,7 @@
         const novoEvento = {
           id: "SGP-" + Date.now().toString().slice(-4),
           data: data,
-          hora: document.getElementById("reqHora").value.trim(),
+          hora: horaFormatada,
           endereco: document.getElementById("reqEndereco").value.trim(),
           artista: artista,
           parceiro: document.getElementById("reqParceiro").value.trim(),
@@ -2359,10 +2532,16 @@
 
         state.eventos.push(novoEvento);
         state.selectedDate = data;
+        const parts = data.split("-");
+        state.currentYear = Number(parts[0]);
+        state.currentMonth = Number(parts[1]) - 1;
+
         saveLocal();
         renderAll();
 
         e.target.reset();
+        document.getElementById("reqHoraInicio").value = "09:00";
+        document.getElementById("reqHoraFim").value = "13:00";
         selectArtistOption("Sem Artista");
         renderMaterialsForm();
         switchTab("calendario");
@@ -2394,7 +2573,7 @@
       document.getElementById("addDispForm").addEventListener("submit", async function(e) {
         e.preventDefault();
         const artista = document.getElementById("dispArtista").value;
-        const data = document.getElementById("dispData").value;
+        const data = normalizeDateISO(document.getElementById("dispData").value);
         const vagas = Number(document.getElementById("dispVagas").value) || 1;
         const obs = document.getElementById("dispObs").value.trim();
 
@@ -2468,8 +2647,11 @@
         const ev = state.eventos.find(function(item) { return item.id === id; });
         if (!ev) return;
 
-        ev.data = document.getElementById("editData").value;
-        ev.hora = document.getElementById("editHora").value.trim();
+        const hIni = document.getElementById("editHoraInicio").value.trim();
+        const hFim = document.getElementById("editHoraFim").value.trim();
+
+        ev.data = normalizeDateISO(document.getElementById("editData").value);
+        ev.hora = hFim ? (hIni + " às " + hFim) : hIni;
         ev.artista = document.getElementById("editArtista").value;
         ev.parceiro = document.getElementById("editParceiro").value.trim();
         ev.status = document.getElementById("editStatus").value;
