@@ -924,7 +924,6 @@
       max-width: 340px;
     }
 
-
     .admin-cal-box {
       border: 1px solid var(--border-color);
       background: var(--bg-subtle);
@@ -1329,7 +1328,6 @@
             <input type="password" id="adminPassInput" placeholder="Digite a senha" required />
           </div>
           <button type="submit" class="btn-gold">Entrar no Painel Admin</button>
-          <div style="font-size:11px; color:var(--text-muted); text-align:center;">Senha padrão inicial: <strong>sgroup2026</strong></div>
         </form>
       </div>
 
@@ -1433,7 +1431,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">2. Estoque Total de Materiais SGroup</div>
-              <div class="card-sub">Defina o limite máximo de cada item disponível na operação</div>
+              <div class="card-sub">Sincronizado automaticamente com a Tabela 2 (colunas J:K) da aba Gestão Artistas (Admin)</div>
             </div>
             <button id="saveStockBtn" class="btn-gold" type="button">Salvar Estoque</button>
           </div>
@@ -1566,11 +1564,11 @@
   <div id="scriptModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="card-header">
-        <div class="card-title">Código Google Apps Script (Datas e Horas Limpas)</div>
+        <div class="card-title">Código Google Apps Script (Sincronização Planilha)</div>
         <button id="closeScriptModalBtn" class="btn-sm" type="button">Fechar</button>
       </div>
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-        Cole este código em <strong>Extensões &gt; Apps Script</strong> na sua planilha e clique em <strong>Implantar &gt; Gerenciar implantações &gt; Nova versão</strong>.
+        Cole este código em <strong>Extensões &gt; Apps Script</strong> na sua planilha e clique em <strong>Implantar &gt; Gerenciar implantações &gt; Editar &gt; Nova versão &gt; Implantar</strong>.
       </p>
       <textarea id="appsScriptCodeBox" rows="14" readonly style="font-family:monospace; font-size:12px;"></textarea>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
@@ -1583,13 +1581,13 @@
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwS49w5ER8_C5Ok6q4Y-Y7IeR3-GbMIUGzNPfiR0UJoFrGnPl3lHlgBi_6325x6p6RJ/exec";
 
     const MATERIALS_CONFIG = [
-      { key: "van", label: "Van", defaultStock: 3 },
-      { key: "tenda_pequena", label: "Tenda azul pequena", defaultStock: 6 },
-      { key: "tenda_grande", label: "Tenda grande", defaultStock: 4 },
-      { key: "extensao", label: "Extensão", defaultStock: 10 },
-      { key: "stand", label: "Stand", defaultStock: 4 },
-      { key: "mesa", label: "Mesa", defaultStock: 10 },
-      { key: "wind_banner", label: "Wind Banner", defaultStock: 12 }
+      { key: "van", label: "Van", defaultStock: 1 },
+      { key: "tenda_pequena", label: "Tenda azul pequena", defaultStock: 4 },
+      { key: "tenda_grande", label: "Tenda grande", defaultStock: 1 },
+      { key: "extensao", label: "Extensão", defaultStock: 3 },
+      { key: "stand", label: "Stand", defaultStock: 5 },
+      { key: "mesa", label: "Mesa", defaultStock: 1 },
+      { key: "wind_banner", label: "Wind Banner", defaultStock: 6 }
     ];
 
     const MONTHS_PT = [
@@ -1611,13 +1609,13 @@
       eventos: [],
       disponibilidades: [],
       estoque: {
-        van: 3,
-        tenda_pequena: 6,
-        tenda_grande: 4,
-        extensao: 10,
-        stand: 4,
-        mesa: 10,
-        wind_banner: 12
+        van: 1,
+        tenda_pequena: 4,
+        tenda_grande: 1,
+        extensao: 3,
+        stand: 5,
+        mesa: 1,
+        wind_banner: 6
       },
       scriptUrl: localStorage.getItem("sgroup_script_url") || DEFAULT_SCRIPT_URL,
       adminPass: localStorage.getItem("sgroup_admin_pass") || "sgroup2026",
@@ -1637,22 +1635,18 @@
       return y + "-" + m + "-" + day;
     }
 
-    // Limpa datas que venham do Google Sheets como "undefined/0300.../Fri Jan 01 2027 00:00:00 GMT" ou "DD/MM/YYYY"
     function normalizeDateISO(raw) {
       if (!raw) return "";
       const s = String(raw).trim();
 
-      // Já está em YYYY-MM-DD
       const isoMatch = s.match(/(\d{4})-(\d{2})-(\d{2})/);
       if (isoMatch) return isoMatch[1] + "-" + isoMatch[2] + "-" + isoMatch[3];
 
-      // Formato brasileiro DD/MM/YYYY
       const brMatch = s.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
       if (brMatch) {
         return brMatch[3] + "-" + brMatch[2].padStart(2, "0") + "-" + brMatch[1].padStart(2, "0");
       }
 
-      // Formato Date.toString() em inglês ex: "Fri Jan 01 2027 00:00:00 GMT"
       const enMatch = s.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(\d{4})\b/i);
       if (enMatch) {
         const m = MONTHS_MAP_EN[enMatch[1].toLowerCase()];
@@ -1663,18 +1657,15 @@
       return "";
     }
 
-    // Limpa horários que venham como "Sat Dec 30 1899 14:00:00 GMT-0234..." ou "09:00:00"
     function normalizeTimeText(raw) {
       if (!raw) return "";
       const s = String(raw).trim();
 
-      // Se vier objeto Date do Google Sheets (1899) ou string GMT com HH:MM:SS
       const gmtMatch = s.match(/(?:1899|1900|GMT).*?\b(\d{2}):(\d{2})(?::\d{2})?/i);
       if (gmtMatch) {
         return gmtMatch[1] + ":" + gmtMatch[2];
       }
 
-      // Se já estiver limpo como "09:00 às 13:00" ou "14:00"
       const rangeMatch = s.match(/(\d{1,2}:\d{2})\s*(?:às|a|-|ate|até)\s*(\d{1,2}:\d{2})/i);
       if (rangeMatch) {
         return rangeMatch[1].padStart(5, "0") + " às " + rangeMatch[2].padStart(5, "0");
@@ -1688,15 +1679,6 @@
       return s.replace(/^9:$/, "09:00");
     }
 
-    // Formata YYYY-MM-DD para DD/MM/AAAA
-    function formatDateBR(raw) {
-      const iso = normalizeDateISO(raw);
-      if (!iso) return raw ? String(raw) : "-";
-      const parts = iso.split("-");
-      return parts[2] + "/" + parts[1] + "/" + parts[0];
-    }
-
-    // Formata YYYY-MM-DD para DD/Mês/AAAA (ex: 15/Dez/2026)
     function formatDateMesNome(raw) {
       const iso = normalizeDateISO(raw);
       if (!iso) return raw ? String(raw) : "-";
@@ -1752,8 +1734,8 @@
         const ev = JSON.parse(localStorage.getItem("sgroup_eventos_v2") || "null");
         const disp = JSON.parse(localStorage.getItem("sgroup_disp_v2") || "null");
         const est = JSON.parse(localStorage.getItem("sgroup_estoque_v2") || "null");
-        if (Array.isArray(ev)) state.eventos = ev.map(normalizeEvent);
-        if (Array.isArray(disp)) state.disponibilidades = disp.map(normalizeDisp);
+        if (Array.isArray(ev)) state.eventos = ev.map(normalizeEvent).filter(function(e) { return Boolean(e.data); });
+        if (Array.isArray(disp)) state.disponibilidades = disp.map(normalizeDisp).filter(function(d) { return Boolean(d.data); });
         if (est && typeof est === "object") state.estoque = Object.assign({}, state.estoque, est);
       } catch (e) {
         console.warn("Erro ao ler cache local:", e);
@@ -1780,9 +1762,13 @@
         const res = await fetch(url + "?t=" + Date.now(), { method: "GET" });
         const data = await res.json();
         if (data && data.sucesso) {
-          if (Array.isArray(data.eventos)) state.eventos = data.eventos.map(normalizeEvent);
-          if (Array.isArray(data.disponibilidades)) state.disponibilidades = data.disponibilidades.map(normalizeDisp);
-          if (data.estoque && typeof data.estoque === "object") {
+          if (Array.isArray(data.eventos)) {
+            state.eventos = data.eventos.map(normalizeEvent).filter(function(e) { return Boolean(e.data); });
+          }
+          if (Array.isArray(data.disponibilidades)) {
+            state.disponibilidades = data.disponibilidades.map(normalizeDisp).filter(function(d) { return Boolean(d.data); });
+          }
+          if (data.estoque && typeof data.estoque === "object" && Object.keys(data.estoque).length > 0) {
             state.estoque = Object.assign({}, state.estoque, data.estoque);
           }
           saveLocal();
@@ -1815,6 +1801,21 @@
         setSyncStatus("error", "Salvo Localmente");
         return false;
       }
+    }
+
+    function getMaterialDayBalance(key, dateISO) {
+      const cfg = MATERIALS_CONFIG.find(function(m) { return m.key === key; });
+      const total = state.estoque[key] !== undefined ? Number(state.estoque[key]) : (cfg ? cfg.defaultStock : 0);
+      const used = state.eventos
+        .filter(function(e) { return e.data === dateISO && e.status !== "Cancelado"; })
+        .reduce(function(sum, ev) {
+          return sum + (Number((ev.materiais || {})[key]) || 0);
+        }, 0);
+      return {
+        total: total,
+        used: used,
+        available: Math.max(0, total - used)
+      };
     }
 
     function getArtistDayQuota(artista, dateISO) {
@@ -2046,14 +2047,17 @@
         currentState[key] = { checked: cb.checked, val: num.value };
       });
 
+      const targetDate = (document.getElementById("reqData") && document.getElementById("reqData").value) || state.selectedDate;
+
       grid.innerHTML = MATERIALS_CONFIG.map(function(cfg) {
         const saved = currentState[cfg.key] || { checked: false, val: "1" };
-        const maxStock = Number(state.estoque[cfg.key]) || cfg.defaultStock;
+        const maxStock = state.estoque[cfg.key] !== undefined ? Number(state.estoque[cfg.key]) : cfg.defaultStock;
+        const balance = getMaterialDayBalance(cfg.key, targetDate);
         return '<div class="mat-box ' + (saved.checked ? "checked" : "") + '" data-key="' + cfg.key + '">' +
           '<label class="mat-left">' +
           '<input type="checkbox" class="mat-check" ' + (saved.checked ? "checked" : "") + ' />' +
           '<div><div class="mat-name">' + cfg.label + '</div>' +
-          '<div class="mat-stock-hint">Estoque: ' + maxStock + ' un</div></div>' +
+          '<div class="mat-stock-hint">Disponível: <strong>' + balance.available + '</strong> / ' + maxStock + ' un</div></div>' +
           '</label>' +
           '<input type="number" class="mat-qty" min="1" max="99" value="' + saved.val + '" ' + (saved.checked ? "" : "disabled") + ' />' +
           '</div>';
@@ -2148,7 +2152,6 @@
       });
     }
 
-    // Exportar planilha exatamente na ordem: Data, Hora, Endereço, Artista, Parceiro e depois o restante
     function exportToCSV() {
       const headers = [
         "Data", "Hora", "Endereco/Local", "Artista", "Parceiro",
@@ -2190,7 +2193,7 @@
       a.download = "Cronograma_SGroup_" + toISODate(new Date()) + ".csv";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Planilha CSV exportada na ordem solicitada!");
+      showToast("Planilha CSV exportada!");
     }
 
     function checkAdminView() {
@@ -2420,6 +2423,7 @@
           document.getElementById("reqData").value = state.selectedDate;
         }
         updateArtistFormAvailability();
+        renderMaterialsForm();
       }
     }
 
@@ -2440,10 +2444,11 @@
         "      const dados = range.getValues();",
         "      const textos = range.getDisplayValues();",
         "      dados.forEach(function(linha, idx) {",
-        "        if (!linha[0] && !linha[1]) return;",
+        "        const dataIso = formatarDataISO(linha[1], textos[idx][1]);",
+        "        if (!dataIso) return;",
         "        eventos.push({",
         "          id: String(textos[idx][0] || 'SGP-' + (idx + 1)),",
-        "          data: formatarDataISO(linha[1], textos[idx][1]),",
+        "          data: dataIso,",
         "          hora: formatarHora(linha[2], textos[idx][2]),",
         "          endereco: String(textos[idx][3] || ''),",
         "          artista: String(textos[idx][4] || 'Sem Artista'),",
@@ -2465,10 +2470,10 @@
         "    }",
         "",
         "    const disponibilidades = [];",
-        "    const estoque = { van: 3, tenda_pequena: 6, tenda_grande: 4, extensao: 10, stand: 4, mesa: 10, wind_banner: 12 };",
+        "    const estoque = {};",
         "",
         "    if (sheetAdmin && sheetAdmin.getLastRow() > 1) {",
-        "      const maxCols = Math.max(sheetAdmin.getLastColumn(), 13);",
+        "      const maxCols = Math.max(sheetAdmin.getLastColumn(), 14);",
         "      const rangeAdm = sheetAdmin.getRange(1, 1, sheetAdmin.getLastRow(), maxCols);",
         "      const dadosAdmin = rangeAdm.getValues();",
         "      const textosAdmin = rangeAdm.getDisplayValues();",
@@ -2478,19 +2483,23 @@
         "      };",
         "      dadosAdmin.forEach(function(linha, idx) {",
         "        const colA = String(linha[0] || '').trim().toLowerCase();",
-        "        if ((colA === 'musãozinho' || colA === 'musaozinho' || colA === 'feitosa brandão' || colA === 'feitosa brandao') && linha[1]) {",
+        "        const dataDisp = formatarDataISO(linha[1], textosAdmin[idx][1]);",
+        "        if ((colA === 'musãozinho' || colA === 'musaozinho' || colA === 'feitosa brandão' || colA === 'feitosa brandao') && dataDisp) {",
         "          disponibilidades.push({",
         "            id: 'DISP-' + idx,",
         "            artista: colA.indexOf('mus') !== -1 ? 'Musãozinho' : 'Feitosa Brandão',",
-        "            data: formatarDataISO(linha[1], textosAdmin[idx][1]),",
+        "            data: dataDisp,",
         "            vagas: Number(linha[2]) || 1,",
-        "            obs: String(textosAdmin[idx][6] || '')",
+        "            obs: String(textosAdmin[idx][7] || textosAdmin[idx][6] || '')",
         "          });",
         "        }",
-        "        const nomeMatI = String(linha[8] || '').trim().toLowerCase();",
-        "        if (mapaMateriais[nomeMatI] && typeof linha[9] === 'number') {",
-        "          estoque[mapaMateriais[nomeMatI]] = Number(linha[9]);",
-        "        }",
+        "        [9, 8, 0].forEach(function(colIdx) {",
+        "          const nomeMat = String(linha[colIdx] || '').trim().toLowerCase();",
+        "          const valEst = linha[colIdx + 1];",
+        "          if (mapaMateriais[nomeMat] && valEst !== '' && valEst !== null && !isNaN(Number(valEst))) {",
+        "            estoque[mapaMateriais[nomeMat]] = Number(valEst);",
+        "          }",
+        "        });",
         "      });",
         "    }",
         "",
@@ -2508,15 +2517,15 @@
         "",
         "    if (acao === 'sincronizar_tudo') {",
         "      if (Array.isArray(payload.eventos)) gravarTodosEventos(ss, payload.eventos);",
-        "      if (Array.isArray(payload.disponibilidades) || payload.estoque) atualizarTabelasAdmin(ss, payload.disponibilidades || [], payload.estoque || {});",
+        "      if (Array.isArray(payload.disponibilidades) || payload.estoque) atualizarTabelasAdmin(ss, payload.disponibilidades || [], payload.estoque || {}, false);",
         "      return respostaJSON({ sucesso: true });",
         "    }",
         "    if (acao === 'excluir_evento') {",
         "      excluirEventoPorId(ss, payload.id);",
         "      return respostaJSON({ sucesso: true });",
         "    }",
-        "    if (acao === 'salvar_admin') {",
-        "      atualizarTabelasAdmin(ss, payload.disponibilidades || [], payload.estoque || {});",
+        "    if (acao === 'salvar_admin' || acao === 'salvar_estoque') {",
+        "      atualizarTabelasAdmin(ss, payload.disponibilidades || [], payload.estoque || {}, acao === 'salvar_estoque');",
         "      return respostaJSON({ sucesso: true });",
         "    }",
         "    salvarOuAtualizarEvento(ss, payload.evento || payload);",
@@ -2584,29 +2593,54 @@
         "  }",
         "}",
         "",
-        "function atualizarTabelasAdmin(ss, disponibilidades, estoque) {",
+        "function atualizarTabelasAdmin(ss, disponibilidades, estoque, apenasEstoque) {",
         "  const sheet = ss.getSheetByName(SHEET_ADMIN);",
         "  if (!sheet) return;",
-        "  const startRow = 7;",
-        "  sheet.getRange(startRow, 1, 25, 7).clearContent();",
-        "  disponibilidades.forEach(function(d, idx) {",
-        "    const r = startRow + idx;",
-        "    const rng = sheet.getRange(r, 1, 1, 3);",
-        "    rng.setNumberFormat('@');",
-        "    rng.setValues([[d.artista, d.data, Number(d.vagas) || 1]]);",
-        "    sheet.getRange(r, 4).setFormula('=COUNTIFS(\\'' + SHEET_AGENDA + '\\'!$E$2:$E$500; A' + r + '; \\'' + SHEET_AGENDA + '\\'!$B$2:$B$500; B' + r + '; \\'' + SHEET_AGENDA + '\\'!$G$2:$G$500; \"<>Cancelado\")');",
-        "    sheet.getRange(r, 5).setFormula('=MAX(0; C' + r + '-D' + r + ')');",
-        "    sheet.getRange(r, 6).setFormula('=IF(E' + r + '<=0; \"Esgotado\"; \"Disponível\")');",
-        "    sheet.getRange(r, 7).setValue(d.obs || '');",
-        "  });",
-        "  const lastRow = sheet.getLastRow();",
+        "  if (!apenasEstoque) {",
+        "    const startRow = 7;",
+        "    sheet.getRange(startRow, 1, 25, 8).clearContent();",
+        "    disponibilidades.forEach(function(d, idx) {",
+        "      const r = startRow + idx;",
+        "      const rng = sheet.getRange(r, 1, 1, 3);",
+        "      rng.setNumberFormat('@');",
+        "      rng.setValues([[d.artista, d.data, Number(d.vagas) || 1]]);",
+        "      sheet.getRange(r, 4).setFormula('=COUNTIFS(\\'' + SHEET_AGENDA + '\\'!$E$2:$E$500; A' + r + '; \\'' + SHEET_AGENDA + '\\'!$B$2:$B$500; B' + r + '; \\'' + SHEET_AGENDA + '\\'!$G$2:$G$500; \"<>Cancelado\")');",
+        "      sheet.getRange(r, 5).setFormula('=MAX(0; C' + r + '-D' + r + ')');",
+        "      sheet.getRange(r, 6).setFormula('=IF(E' + r + '<=0; \"Esgotado\"; \"Disponível\")');",
+        "      sheet.getRange(r, 8).setValue(d.obs || '');",
+        "    });",
+        "  }",
+        "  const listaItens = [",
+        "    ['Van', estoque.van],",
+        "    ['Tenda azul pequena', estoque.tenda_pequena],",
+        "    ['Tenda grande', estoque.tenda_grande],",
+        "    ['Extensão', estoque.extensao],",
+        "    ['Stand', estoque.stand],",
+        "    ['Mesa', estoque.mesa],",
+        "    ['Wind Banner', estoque.wind_banner]",
+        "  ];",
+        "  const lastRow = Math.max(sheet.getLastRow(), 22);",
         "  const mapaChaves = {",
         "    'van': estoque.van, 'tenda azul pequena': estoque.tenda_pequena, 'tenda grande': estoque.tenda_grande,",
         "    'extensão': estoque.extensao, 'extensao': estoque.extensao, 'stand': estoque.stand, 'mesa': estoque.mesa, 'wind banner': estoque.wind_banner",
         "  };",
-        "  for (let r = 6; r <= lastRow; r++) {",
-        "    const nome = String(sheet.getRange(r, 9).getValue() || '').trim().toLowerCase();",
-        "    if (nome in mapaChaves && mapaChaves[nome] !== undefined) sheet.getRange(r, 10).setValue(Number(mapaChaves[nome]));",
+        "  let encontrados = 0;",
+        "  for (let r = 5; r <= lastRow; r++) {",
+        "    [10, 9, 1].forEach(function(colMat) {",
+        "      const nome = String(sheet.getRange(r, colMat).getValue() || '').trim().toLowerCase();",
+        "      if (nome in mapaChaves && mapaChaves[nome] !== undefined) {",
+        "        sheet.getRange(r, colMat + 1).setValue(Number(mapaChaves[nome]));",
+        "        encontrados++;",
+        "      }",
+        "    });",
+        "  }",
+        "  if (encontrados === 0) {",
+        "    sheet.getRange(6, 10, 1, 2).setValues([['Material', 'Estoque Total']]);",
+        "    listaItens.forEach(function(item, idx) {",
+        "      if (item[1] !== undefined) {",
+        "        sheet.getRange(7 + idx, 10, 1, 2).setValues([[item[0], Number(item[1])]]);",
+        "      }",
+        "    });",
         "  }",
         "}",
         "",
@@ -2619,7 +2653,7 @@
         "  if (br) return br[3] + '-' + br[2] + '-' + br[1];",
         "  const iso = s.match(/(\\d{4})-(\\d{2})-(\\d{2})/);",
         "  if (iso) return iso[1] + '-' + iso[2] + '-' + iso[3];",
-        "  return s;",
+        "  return '';",
         "}",
         "",
         "function formatarHora(valor, texto) {",
@@ -2705,7 +2739,10 @@
 
       document.getElementById("exportCsvBtn").addEventListener("click", exportToCSV);
 
-      document.getElementById("reqData").addEventListener("change", updateArtistFormAvailability);
+      document.getElementById("reqData").addEventListener("change", function() {
+        updateArtistFormAvailability();
+        renderMaterialsForm();
+      });
 
       document.querySelectorAll(".artist-option").forEach(function(opt) {
         opt.addEventListener("click", function() {
@@ -2871,13 +2908,17 @@
       });
 
       document.getElementById("saveStockBtn").addEventListener("click", async function() {
+        const novoEstoque = {};
         document.querySelectorAll(".admin-stock-input").forEach(function(inp) {
-          state.estoque[inp.dataset.key] = Number(inp.value) || 0;
+          const val = parseInt(inp.value, 10);
+          novoEstoque[inp.dataset.key] = isNaN(val) || val < 0 ? 0 : val;
         });
+        state.estoque = Object.assign({}, state.estoque, novoEstoque);
         saveLocal();
         renderAll();
-        showToast("Estoque atualizado!");
-        await pushToSheets({ acao: "salvar_admin", disponibilidades: state.disponibilidades, estoque: state.estoque });
+        showToast("Salvando estoque na planilha...");
+        await pushToSheets({ acao: "salvar_estoque", estoque: state.estoque, disponibilidades: state.disponibilidades });
+        showToast("Estoque salvo e sincronizado com a planilha!");
       });
 
       document.getElementById("forceSyncBtn").addEventListener("click", async function() {
@@ -2976,6 +3017,13 @@
       bindEvents();
       renderAll();
       fetchFromSheets();
+
+      window.addEventListener("pageshow", function(ev) {
+        if (ev.persisted) fetchFromSheets();
+      });
+      document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === "visible") fetchFromSheets();
+      });
     });
   </script>
 </body>
